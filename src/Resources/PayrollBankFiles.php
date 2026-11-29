@@ -23,19 +23,20 @@ final class PayrollBankFiles
      *
      * El archivo de dispersión que paga el neto de cada empleado desde el portal de su banco: BBVA
      * (Net Cash), Banamex (BancaNet, layout D), Banorte (Banorte en su Empresa), Santander
-     * (Enlace) o un CSV de SPEI para cualquier banco. Toma los recibos de nómina timbrados (y no
-     * cancelados) con esa fecha de pago, los suma por empleado y le paga a la CLABE de su ficha
-     * (clabe en el empleado): a la misma institución por cuenta, a otra por SPEI. No cobra ni
-     * mueve dinero: usted lo sube al banco y lo autoriza ahí. Quien no se puede pagar (sin CLABE,
-     * otro banco en Santander) va en excluded con su razón. Suba el primero como prueba: cada
-     * portal lo valida antes de cargar nada.
+     * (Enlace), HSBC (HSBCnet), Scotiabank (ScotiaWeb), Inbursa (Inbursa en la Red), BanBajío
+     * (BajíoNet), Afirme (AfirmeNet) o un CSV de SPEI para cualquier banco. Toma los recibos de
+     * nómina timbrados (y no cancelados) con esa fecha de pago, los suma por empleado y le paga a
+     * la CLABE de su ficha (clabe en el empleado): a la misma institución por cuenta, a otra por
+     * SPEI. No cobra ni mueve dinero: usted lo sube al banco y lo autoriza ahí. Quien no se puede
+     * pagar (sin CLABE, otro banco en Santander) va en excluded con su razón. Suba el primero como
+     * prueba: cada portal lo valida antes de cargar nada.
      *
      * POST /v1/payroll_bank_files
      *
      * @param array{
      *     issuer?: string,
      *     payment_date: string,
-     *     layout?: 'bbva'|'banamex'|'banorte'|'santander'|'spei',
+     *     layout?: 'bbva'|'banamex'|'banorte'|'santander'|'hsbc'|'scotiabank'|'inbursa'|'banbajio'|'afirme'|'spei',
      *     account?: string,
      *     sequence?: int,
      *     client_number?: string,

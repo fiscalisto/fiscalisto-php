@@ -305,6 +305,9 @@ abstract class FiscalistoApi extends Core
     /** Autofactura. */
     public readonly Resources\Tickets $tickets;
 
+    /** Punto de venta. */
+    public readonly Resources\Pos $pos;
+
     /** Contabilidad. */
     public readonly Resources\Accounting $accounting;
 
@@ -509,6 +512,7 @@ abstract class FiscalistoApi extends Core
         $this->satDeclarations = new Resources\SatDeclarations($this);
         $this->satRefreshes = new Resources\SatRefreshes($this);
         $this->tickets = new Resources\Tickets($this);
+        $this->pos = new Resources\Pos($this);
         $this->accounting = new Resources\Accounting($this);
         $this->manualEntries = new Resources\ManualEntries($this);
         $this->automaticEntries = new Resources\AutomaticEntries($this);
