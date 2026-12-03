@@ -338,6 +338,100 @@ final class Accounting
     }
 
     /**
+     * Ver el calendario fiscal
+     *
+     * Las obligaciones del RFC del emisor (pagos provisionales, DIOT, contabilidad electrónica,
+     * declaración anual…) de hace 60 días a 120 adelante, con su fecha límite, los días hábiles
+     * que faltan y si ya se presentó: según el SAT (declaraciones y envíos leídos con la e.firma)
+     * o marcada por una persona. Persona física: la pregunta de la regla 2.8.1.17 de cada año.
+     * Como Calendario fiscal en la app.
+     *
+     * GET /v1/accounting/deadlines
+     *
+     * @param array{pending?: 'true'|'false', issuer?: string} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'tax_deadlines',
+     *     livemode: bool,
+     *     issuer: string,
+     *     today: string,
+     *     deadlines: list<array{obligation: string, step: string, period: string, title: string, due_on: string, due_extended_on: string|null, business_days_left: int, basis: string, to_confirm: string|null, depends_on_income_of: int|null, filed_on: string|null, filed_by: 'sat'|'manual'|null, marked: bool, sat_record: array<string, mixed>|null}>,
+     *     income_questions: list<array{income_year: int, decides_year: int, up_to_4m: bool|null, invoiced: float|int|null}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/get-tax-deadlines
+     */
+    public function deadlines(array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/accounting/deadlines', ['query' => $params], $options);
+    }
+
+    /**
+     * Marcar un paso del cierre o una obligación
+     *
+     * Marca como hecho (o desmarca) un paso del Cierre del mes o una obligación del calendario
+     * fiscal (su step en GET /v1/accounting/deadlines), como en la app. Es la palabra de quien lo
+     * marca: lo que el SAT muestra presentado cuenta aunque no se marque.
+     *
+     * POST /v1/accounting/close_steps
+     *
+     * @param array{
+     *     issuer?: string,
+     *     period: string,
+     *     step: string,
+     *     done: bool,
+     *     note?: string|null,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'close_step',
+     *     livemode: bool,
+     *     issuer: string,
+     *     period: string,
+     *     step: string,
+     *     done: bool,
+     *     note: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/set-close-step
+     */
+    public function setCloseStep(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/accounting/close_steps', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Contestar si los ingresos de un año pasaron de $4 millones
+     *
+     * Persona física con actividad empresarial, arrendamiento o plataformas: si sus ingresos de
+     * income_year no pasaron de $4,000,000, no presenta la DIOT ni la contabilidad electrónica del
+     * año siguiente (regla 2.8.1.17 RMF). Cada año se contesta aparte; null borra la respuesta. Un
+     * emisor persona moral contesta parameter_invalid en issuer.
+     *
+     * POST /v1/accounting/income_up_to_4m
+     *
+     * @param array{issuer?: string, income_year: int, up_to_4m: bool|null} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'income_up_to_4m',
+     *     livemode: bool,
+     *     issuer: string,
+     *     income_year: int,
+     *     decides_year: int,
+     *     up_to_4m: bool|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/set-income-up-to4m
+     */
+    public function setIncomeUpTo4m(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/accounting/income_up_to_4m', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
      * Ver los CFDI de una cifra del cruce
      *
      * Los CFDI que forman lo facturado (invoiced) de una cifra del cruce de un mes, con los mismos
@@ -433,6 +527,59 @@ final class Accounting
     }
 
     /**
+     * Cambiar una cuenta del catálogo
+     *
+     * Cambia el nombre, el número o el código agrupador de una cuenta, como «Editar» en Catálogo
+     * de cuentas; lo que no mande se queda igual. El catálogo es de toda la empresa (sus RFC lo
+     * comparten): una llave limitada a algunos emisores contesta issuer_not_allowed. Las pólizas,
+     * la balanza y la contabilidad electrónica usan el cambio desde ese momento y va a la
+     * bitácora.
+     *
+     * POST /v1/accounting/accounts/{number}
+     *
+     * @param string $number
+     * @param array{issuer?: string, number?: string, name?: string, grouping_code?: string} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'ledger_account',
+     *     number: string,
+     *     name: string,
+     *     grouping_code: string,
+     *     nature: 'debit'|'credit',
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/update-ledger-account
+     */
+    public function updateAccount(string $number, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/accounting/accounts/' . rawurlencode($number), ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Borrar una cuenta del catálogo
+     *
+     * Borra una cuenta que se agregó al catálogo (las del catálogo base no se borran). Si la usa
+     * una póliza, los saldos iniciales, una factura o una regla, contesta parameter_invalid con
+     * dónde cambiarla antes. Como el cambio, necesita una llave de todos los emisores de la
+     * empresa.
+     *
+     * DELETE /v1/accounting/accounts/{number}
+     *
+     * @param string $number
+     * @param array{issuer?: string} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{id: string, object: string, deleted: true}
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/delete-ledger-account
+     */
+    public function deleteAccount(string $number, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('DELETE', '/v1/accounting/accounts/' . rawurlencode($number), ['query' => $params], $options);
+    }
+
+    /**
      * Ver los estados financieros consolidados
      *
      * El estado de resultados y el balance general de varios RFC del espacio del emisor sumados
@@ -499,6 +646,34 @@ final class Accounting
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('GET', '/v1/accounting/electronic_accounting', ['query' => $params, 'as' => 'bytes'], $options);
+    }
+
+    /**
+     * Ver la contabilidad electrónica que recibió el SAT
+     *
+     * Los envíos de contabilidad electrónica que el SAT tiene del RFC del emisor en un año
+     * (catálogo, balanzas, pólizas y auxiliares), con su folio, cuándo los recibió y su estado,
+     * leídos con la e.firma guardada. Como Contabilidad electrónica › Enviada al SAT. Necesita el
+     * permiso «Ver descargas y cumplimiento».
+     *
+     * GET /v1/accounting/electronic_accounting_receipts
+     *
+     * @param array{year: int, issuer?: string} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'electronic_accounting_receipts',
+     *     livemode: bool,
+     *     issuer: string,
+     *     year: int,
+     *     receipts: list<array{month: int, kind: 'trial_balance'|'chart_of_accounts'|'other', file_type: string, submission_type: string|null, reason: string|null, folio: string, received_at: string|null, status: string, messages: string|null}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/get-electronic-accounting-receipts
+     */
+    public function electronicAccountingReceipts(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/accounting/electronic_accounting_receipts', ['query' => $params], $options);
     }
 
     /**

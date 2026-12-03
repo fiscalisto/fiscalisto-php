@@ -35,6 +35,8 @@ final class ImssFiles
      *     format: 'idse'|'sua',
      *     movements?: list<string>,
      *     guide?: string,
+     *     guides?: array<string, mixed>,
+     *     employer_registration?: string,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
@@ -42,7 +44,7 @@ final class ImssFiles
      *     livemode: bool,
      *     issuer: string,
      *     format: 'idse'|'sua',
-     *     files: list<array{file_name: string, description: string, count: int, content: string, content_base64: string}>,
+     *     files: list<array{file_name: string, description: string, employer_registration: string|null, count: int, content: string, content_base64: string}>,
      *     movements: list<string>,
      *     refused: list<array{movement: string, employee_name: string, problems: list<string>}>,
      * }

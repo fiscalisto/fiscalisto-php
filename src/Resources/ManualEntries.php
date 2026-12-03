@@ -209,6 +209,108 @@ final class ManualEntries
     }
 
     /**
+     * Listar los archivos de una póliza a mano
+     *
+     * Los archivos guardados con la póliza (el estado de cuenta, un contrato, el cálculo de una
+     * provisión), el más nuevo primero, como «Archivos» en la póliza de la app.
+     *
+     * GET /v1/accounting/manual_entries/{id}/files
+     *
+     * @param string $id
+     * @param array{
+     *     'created[gte]'?: string,
+     *     'created[gt]'?: string,
+     *     'created[lte]'?: string,
+     *     'created[lt]'?: string,
+     * } $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'list',
+     *     data: list<array{id: string, livemode: bool, object: 'manual_entry_file', issuer: string, manual_entry: string, file_name: string, content_type: string, size: int, uploaded_by: string|null, created_at: string}>,
+     *     has_more: bool,
+     *     url: string,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/list-manual-entry-files
+     */
+    public function listFiles(string $id, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/accounting/manual_entries/' . rawurlencode($id) . '/files', ['query' => $params], $options);
+    }
+
+    /**
+     * Guardar un archivo con una póliza a mano
+     *
+     * Guarda un archivo con la póliza: PDF, imagen, Word, Excel, CSV, XML o ZIP, hasta 20 por
+     * póliza. Se revisa que sea lo que dice su extensión y cuenta en el espacio de su plan; sin
+     * espacio, o con un tipo que no se acepta, contesta parameter_invalid en file.
+     *
+     * POST /v1/accounting/manual_entries/{id}/files
+     *
+     * @param string $id
+     * @param array{file_name: string, file: string} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     livemode: bool,
+     *     object: 'manual_entry_file',
+     *     issuer: string,
+     *     manual_entry: string,
+     *     file_name: string,
+     *     content_type: string,
+     *     size: int,
+     *     uploaded_by: string|null,
+     *     created_at: string,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/upload-manual-entry-file
+     */
+    public function uploadFile(string $id, array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/accounting/manual_entries/' . rawurlencode($id) . '/files', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Descargar un archivo de una póliza
+     *
+     * El archivo como se subió, siempre como descarga.
+     *
+     * GET /v1/accounting/manual_entry_files/{id}/download
+     *
+     * @param string $id
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return string El XML.
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/download-manual-entry-file
+     */
+    public function downloadFile(string $id, array $options = []): string
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/accounting/manual_entry_files/' . rawurlencode($id) . '/download', ['as' => 'text'], $options);
+    }
+
+    /**
+     * Borrar un archivo de una póliza
+     *
+     * Lo borra para siempre; la póliza no cambia.
+     *
+     * DELETE /v1/accounting/manual_entry_files/{id}
+     *
+     * @param string $id
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{id: string, object: string, deleted: true}
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/delete-manual-entry-file
+     */
+    public function deleteFile(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('DELETE', '/v1/accounting/manual_entry_files/' . rawurlencode($id), [], $options);
+    }
+
+    /**
      * Importar pólizas de otro sistema
      *
      * Hasta 3,000 pólizas de una vez (las de CONTPAQi, COI o una hoja de cálculo), todas o

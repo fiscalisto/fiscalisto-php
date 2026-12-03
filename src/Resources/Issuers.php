@@ -34,6 +34,7 @@ final class Issuers
      *     tax_system: string,
      *     zip: string,
      *     employer_registration?: string|null,
+     *     employer_registrations?: list<array{registration: string, label?: string|null, imss_guide?: string|null, risk_premium?: float|int|null, is_default?: bool}>,
      *     curp?: string|null,
      *     donation_authorization?: array{number: string, date: string}|null,
      *     metadata?: array<string, mixed>,
@@ -54,6 +55,7 @@ final class Issuers
      *     certificate: array{serial_number: string|null, expires_at: string|null}|null,
      *     sat_downloads: array{available: bool, efirma_expires_at: string|null},
      *     employer_registration: string|null,
+     *     employer_registrations: list<array{registration: string, label: string|null, imss_guide: string|null, risk_premium: float|int|null, is_default: bool}>,
      *     curp: string|null,
      *     donation_authorization: array{number: string, date: string|null}|null,
      *     stamps_as: string,
@@ -92,7 +94,7 @@ final class Issuers
      *     metadata?: array<string, mixed>,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'issuer', source: 'api'|'empresa', type: 'own'|'connected'|'portal', tax_id: string, legal_name: string|null, tax_system: string|null, zip: string|null, status: 'active'|'needs_certificate'|'certificate_expired'|'needs_efirma'|'archived', requirement: string|null, certificate: array<string, mixed>|null, sat_downloads: array<string, mixed>, employer_registration: string|null, curp: string|null, donation_authorization: array<string, mixed>|null, stamps_as: string, sandbox: string|null, test_clock: array<string, mixed>|null, created_at: string|null, archived_at: string|null, metadata: array<string, mixed>}>
+     * @return Collection<array{id: string, livemode: bool, object: 'issuer', source: 'api'|'empresa', type: 'own'|'connected'|'portal', tax_id: string, legal_name: string|null, tax_system: string|null, zip: string|null, status: 'active'|'needs_certificate'|'certificate_expired'|'needs_efirma'|'archived', requirement: string|null, certificate: array<string, mixed>|null, sat_downloads: array<string, mixed>, employer_registration: string|null, employer_registrations: list<array<string, mixed>>, curp: string|null, donation_authorization: array<string, mixed>|null, stamps_as: string, sandbox: string|null, test_clock: array<string, mixed>|null, created_at: string|null, archived_at: string|null, metadata: array<string, mixed>}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/emisores/list-issuers
      */
@@ -127,6 +129,7 @@ final class Issuers
      *     certificate: array{serial_number: string|null, expires_at: string|null}|null,
      *     sat_downloads: array{available: bool, efirma_expires_at: string|null},
      *     employer_registration: string|null,
+     *     employer_registrations: list<array{registration: string, label: string|null, imss_guide: string|null, risk_premium: float|int|null, is_default: bool}>,
      *     curp: string|null,
      *     donation_authorization: array{number: string, date: string|null}|null,
      *     stamps_as: string,
@@ -158,6 +161,7 @@ final class Issuers
      *     tax_system?: string,
      *     zip?: string,
      *     employer_registration?: string|null,
+     *     employer_registrations?: list<array{registration: string, label?: string|null, imss_guide?: string|null, risk_premium?: float|int|null, is_default?: bool}>,
      *     curp?: string|null,
      *     donation_authorization?: array{number: string, date: string}|null,
      *     metadata?: array<string, mixed>|null,
@@ -178,6 +182,7 @@ final class Issuers
      *     certificate: array{serial_number: string|null, expires_at: string|null}|null,
      *     sat_downloads: array{available: bool, efirma_expires_at: string|null},
      *     employer_registration: string|null,
+     *     employer_registrations: list<array{registration: string, label: string|null, imss_guide: string|null, risk_premium: float|int|null, is_default: bool}>,
      *     curp: string|null,
      *     donation_authorization: array{number: string, date: string|null}|null,
      *     stamps_as: string,
@@ -220,6 +225,7 @@ final class Issuers
      *     certificate: array{serial_number: string|null, expires_at: string|null}|null,
      *     sat_downloads: array{available: bool, efirma_expires_at: string|null},
      *     employer_registration: string|null,
+     *     employer_registrations: list<array{registration: string, label: string|null, imss_guide: string|null, risk_premium: float|int|null, is_default: bool}>,
      *     curp: string|null,
      *     donation_authorization: array{number: string, date: string|null}|null,
      *     stamps_as: string,
@@ -265,6 +271,7 @@ final class Issuers
      *     certificate: array{serial_number: string|null, expires_at: string|null}|null,
      *     sat_downloads: array{available: bool, efirma_expires_at: string|null},
      *     employer_registration: string|null,
+     *     employer_registrations: list<array{registration: string, label: string|null, imss_guide: string|null, risk_premium: float|int|null, is_default: bool}>,
      *     curp: string|null,
      *     donation_authorization: array{number: string, date: string|null}|null,
      *     stamps_as: string,
@@ -432,6 +439,7 @@ final class Issuers
      *     certificate: array{serial_number: string|null, expires_at: string|null}|null,
      *     sat_downloads: array{available: bool, efirma_expires_at: string|null},
      *     employer_registration: string|null,
+     *     employer_registrations: list<array{registration: string, label: string|null, imss_guide: string|null, risk_premium: float|int|null, is_default: bool}>,
      *     curp: string|null,
      *     donation_authorization: array{number: string, date: string|null}|null,
      *     stamps_as: string,
@@ -475,6 +483,7 @@ final class Issuers
      *     certificate: array{serial_number: string|null, expires_at: string|null}|null,
      *     sat_downloads: array{available: bool, efirma_expires_at: string|null},
      *     employer_registration: string|null,
+     *     employer_registrations: list<array{registration: string, label: string|null, imss_guide: string|null, risk_premium: float|int|null, is_default: bool}>,
      *     curp: string|null,
      *     donation_authorization: array{number: string, date: string|null}|null,
      *     stamps_as: string,
@@ -759,6 +768,65 @@ final class Issuers
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('POST', '/v1/issuers/' . rawurlencode($id) . '/sat_mailbox/refresh', ['idempotent' => true], $options);
+    }
+
+    /**
+     * Ver las series y folios de un emisor
+     *
+     * Como Ajustes › Series y folios: la serie predeterminada de cada tipo de CFDI y, de cada
+     * serie en uso, su tipo, su siguiente folio y el más alto ya emitido.
+     *
+     * GET /v1/issuers/{id}/numbering
+     *
+     * @param string $id
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'invoice_numbering',
+     *     livemode: bool,
+     *     issuer: string,
+     *     default_series: array{income: string|null, credit_note: string|null, payment: string|null, payroll: string|null},
+     *     series: list<array{series: string, type: 'income'|'credit_note'|'payment'|'payroll'|null, next_folio: int, highest_issued: int|null}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/emisores/get-invoice-numbering
+     */
+    public function getNumbering(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/issuers/' . rawurlencode($id) . '/numbering', [], $options);
+    }
+
+    /**
+     * Cambiar una serie y su folio
+     *
+     * El siguiente folio de una serie (mayor que el último emitido en ella; una serie nueva
+     * empieza ahí), el tipo de CFDI para el que es y si es la predeterminada de un tipo. Un valor
+     * que no se puede contesta 400 numbering_invalid con el motivo.
+     *
+     * POST /v1/issuers/{id}/numbering
+     *
+     * @param string $id
+     * @param array{
+     *     series: string,
+     *     next_folio?: int,
+     *     type?: 'income'|'credit_note'|'payment'|'payroll'|null,
+     *     default_for?: 'income'|'credit_note'|'payment'|'payroll',
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'invoice_numbering',
+     *     livemode: bool,
+     *     issuer: string,
+     *     default_series: array{income: string|null, credit_note: string|null, payment: string|null, payroll: string|null},
+     *     series: list<array{series: string, type: 'income'|'credit_note'|'payment'|'payroll'|null, next_folio: int, highest_issued: int|null}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/emisores/update-invoice-numbering
+     */
+    public function updateNumbering(string $id, array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/issuers/' . rawurlencode($id) . '/numbering', ['body' => $params, 'idempotent' => true], $options);
     }
 
     /**

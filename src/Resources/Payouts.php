@@ -39,6 +39,7 @@ final class Payouts
      *     name?: string|null,
      *     note?: string|null,
      *     exchange_rate?: 'official'|'fixed',
+     *     agreed_exchange_rates?: array<string, mixed>,
      *     invoices?: list<array{uuid: string, amount?: float|int, reason?: string|null}>,
      *     payments?: list<array{tax_id: string, name?: string|null, amount: float|int, description?: string|null, no_invoice_reason?: string|null}>,
      *     metadata?: array<string, mixed>,

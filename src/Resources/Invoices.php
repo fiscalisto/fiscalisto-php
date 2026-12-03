@@ -1039,4 +1039,274 @@ final class Invoices
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('POST', '/v1/invoices/' . rawurlencode($id) . '/mark_unpaid', ['idempotent' => true], $options);
     }
+
+    /**
+     * Cambiar el cobro en línea de una factura
+     *
+     * Por encima de las reglas, para una factura de ingreso timbrada: auto (las reglas), allow,
+     * stripe, mercadopago u off (solo transferencia). En una empresa, lo hace la persona que creó
+     * la llave si puede timbrar o administra las cuentas; todo menos off pide empresa:cuentas.
+     *
+     * POST /v1/invoices/{id}/online_payment
+     *
+     * @param string $id
+     * @param array{mode: 'auto'|'allow'|'off'|'stripe'|'mercadopago'} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'invoice_online_payment',
+     *     issuer: string,
+     *     livemode: bool,
+     *     invoice: string,
+     *     mode: 'auto'|'allow'|'off'|'stripe'|'mercadopago',
+     *     stripe: bool,
+     *     mercadopago: bool,
+     *     reason: string,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/set-invoice-online-payment
+     */
+    public function setOnlinePayment(string $id, array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/invoices/' . rawurlencode($id) . '/online_payment', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Crear un enlace para descargar una factura
+     *
+     * Como «Compartir» en la app: un enlace que abre cualquiera que lo tenga, sin llave, para
+     * descargar el PDF y el XML de una factura timbrada y vigente, hasta que vence (1 día por
+     * omisión, hasta 30). Una que no está vigente contesta 409 invoice_not_valid.
+     *
+     * POST /v1/invoices/{id}/share_link
+     *
+     * @param string $id
+     * @param array{days?: int} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'invoice_share_link',
+     *     livemode: bool,
+     *     invoice: string,
+     *     url: string,
+     *     pdf_url: string,
+     *     xml_url: string,
+     *     expires_at: string,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/facturas/create-invoice-share-link
+     */
+    public function createShareLink(string $id, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/invoices/' . rawurlencode($id) . '/share_link', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Duplicar una factura en un borrador
+     *
+     * Como «Duplicar» en la app: un borrador nuevo (status draft) con el mismo cliente, conceptos
+     * y condiciones de pago que una factura de ingreso timbrada; nunca se timbra solo. Cámbielo
+     * con POST /v1/invoices/{id} y timbrelo con POST /v1/invoices/{id}/stamp. Con substitute: true
+     * es «Corregir (sustituir)»: al timbrarlo se cancela la original.
+     *
+     * POST /v1/invoices/{id}/duplicate
+     *
+     * @param string $id
+     * @param array{substitute?: bool} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     livemode: bool,
+     *     object: 'invoice',
+     *     issuer: string,
+     *     branch: string|null,
+     *     cost_center: string|null,
+     *     type: 'I'|'E'|'P'|'T'|'N',
+     *     status: 'draft'|'processing'|'pending'|'valid'|'rejected'|'canceled',
+     *     uuid: string|null,
+     *     series: string|null,
+     *     folio: string|null,
+     *     date: string|null,
+     *     customer: array{tax_id: string|null, legal_name: string|null, tax_system?: string, zip?: string, foreign?: array<string, mixed>},
+     *     use: string|null,
+     *     payment_form: string|null,
+     *     payment_method: string|null,
+     *     payment_terms: string|null,
+     *     notes: string|null,
+     *     currency: string,
+     *     exchange_rate: float|int|null,
+     *     items: list<array<string, mixed>>,
+     *     subtotal: float|int|null,
+     *     discount: float|int|null,
+     *     taxes: array{iva: float|int|null, ieps: float|null, iva_withheld: float|null, isr_withheld: float|null, local_transferred: float|null, local_withheld: float|null}|null,
+     *     total: float|int|null,
+     *     payment_status: 'paid'|'partial'|'unpaid'|null,
+     *     amount_due: float|int|null,
+     *     amount_paid: float|int|null,
+     *     paid_on: string|null,
+     *     due_date: string|null,
+     *     related: array<string, mixed>|null,
+     *     payment?: array{date: string|null, payment_form: string|null, currency: string, exchange_rate: float|int|null, amount: float|int, operation_number: string|null, documents: list<array<string, mixed>>}|null,
+     *     payroll?: array{type: 'O'|'E', calculation: 'fiscalisto'|'external', periodicity: string, period: array<string, mixed>, days: float|int, references: array<string, mixed>|null, employer: array<string, mixed>, employee: array<string, mixed>, perceptions: list<array<string, mixed>>, deductions: list<array<string, mixed>>, other_payments: list<array<string, mixed>>, separation?: array<string, mixed>, retirement?: array<string, mixed>, disabilities?: list<array<string, mixed>>, imss_days?: array<string, mixed>, totals: array<string, mixed>},
+     *     global?: array<string, mixed>,
+     *     cancellation: array{status: string|null, motive: string|null, substitution: string|null, canceled_at: string|null, next_attempt_at: string|null, error: string|null}|null,
+     *     email: array{to: string|null, cc: string|null, sent_at: string|null, status: 'sent'|'delayed'|'delivered'|'opened'|'bounced'|'complained', recipients: list<array<string, mixed>>}|null,
+     *     error: array{message: string, sat_code: string|null, raw: string}|null,
+     *     recurring_invoice: string|null,
+     *     tickets: list<string>,
+     *     origin: array{type: 'app'|'api'|'assistant'|'point_of_sale'|'autofactura'|'invoice_link'|'quote'|'recurring_invoice'|'global_invoice', name: string|null}|null,
+     *     created_at: string|null,
+     *     metadata: array<string, mixed>,
+     *     draft?: array{updated_at: string|null, awaiting_approval: bool, stamping: bool, scheduled_at: string|null, send_email: bool, email_cc: string|null},
+     *     warnings?: list<string>,
+     *     email_error?: string,
+     *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string},
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/facturas/duplicate-invoice
+     */
+    public function duplicate(string $id, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/invoices/' . rawurlencode($id) . '/duplicate', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Reintentar ahora una factura en cola
+     *
+     * Como «Reintentar ahora»: la manda al PAC ya, en vez de esperar su siguiente intento.
+     * Contesta la factura: 200 si se timbró (o el PAC la rechazó), 202 si sigue en cola. Una que
+     * no está en cola contesta 409 invoice_not_queued.
+     *
+     * POST /v1/invoices/{id}/retry_stamp
+     *
+     * @param string $id
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     livemode: bool,
+     *     object: 'invoice',
+     *     issuer: string,
+     *     branch: string|null,
+     *     cost_center: string|null,
+     *     type: 'I'|'E'|'P'|'T'|'N',
+     *     status: 'draft'|'processing'|'pending'|'valid'|'rejected'|'canceled',
+     *     uuid: string|null,
+     *     series: string|null,
+     *     folio: string|null,
+     *     date: string|null,
+     *     customer: array{tax_id: string|null, legal_name: string|null, tax_system?: string, zip?: string, foreign?: array<string, mixed>},
+     *     use: string|null,
+     *     payment_form: string|null,
+     *     payment_method: string|null,
+     *     payment_terms: string|null,
+     *     notes: string|null,
+     *     currency: string,
+     *     exchange_rate: float|int|null,
+     *     items: list<array<string, mixed>>,
+     *     subtotal: float|int|null,
+     *     discount: float|int|null,
+     *     taxes: array{iva: float|int|null, ieps: float|null, iva_withheld: float|null, isr_withheld: float|null, local_transferred: float|null, local_withheld: float|null}|null,
+     *     total: float|int|null,
+     *     payment_status: 'paid'|'partial'|'unpaid'|null,
+     *     amount_due: float|int|null,
+     *     amount_paid: float|int|null,
+     *     paid_on: string|null,
+     *     due_date: string|null,
+     *     related: array<string, mixed>|null,
+     *     payment?: array{date: string|null, payment_form: string|null, currency: string, exchange_rate: float|int|null, amount: float|int, operation_number: string|null, documents: list<array<string, mixed>>}|null,
+     *     payroll?: array{type: 'O'|'E', calculation: 'fiscalisto'|'external', periodicity: string, period: array<string, mixed>, days: float|int, references: array<string, mixed>|null, employer: array<string, mixed>, employee: array<string, mixed>, perceptions: list<array<string, mixed>>, deductions: list<array<string, mixed>>, other_payments: list<array<string, mixed>>, separation?: array<string, mixed>, retirement?: array<string, mixed>, disabilities?: list<array<string, mixed>>, imss_days?: array<string, mixed>, totals: array<string, mixed>},
+     *     global?: array<string, mixed>,
+     *     cancellation: array{status: string|null, motive: string|null, substitution: string|null, canceled_at: string|null, next_attempt_at: string|null, error: string|null}|null,
+     *     email: array{to: string|null, cc: string|null, sent_at: string|null, status: 'sent'|'delayed'|'delivered'|'opened'|'bounced'|'complained', recipients: list<array<string, mixed>>}|null,
+     *     error: array{message: string, sat_code: string|null, raw: string}|null,
+     *     recurring_invoice: string|null,
+     *     tickets: list<string>,
+     *     origin: array{type: 'app'|'api'|'assistant'|'point_of_sale'|'autofactura'|'invoice_link'|'quote'|'recurring_invoice'|'global_invoice', name: string|null}|null,
+     *     created_at: string|null,
+     *     metadata: array<string, mixed>,
+     *     draft?: array{updated_at: string|null, awaiting_approval: bool, stamping: bool, scheduled_at: string|null, send_email: bool, email_cc: string|null},
+     *     warnings?: list<string>,
+     *     email_error?: string,
+     *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string},
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/facturas/retry-queued-invoice
+     */
+    public function retryStamp(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/invoices/' . rawurlencode($id) . '/retry_stamp', ['idempotent' => true], $options);
+    }
+
+    /**
+     * Descartar una factura en cola
+     *
+     * Como «Descartar»: la saca de la cola y nunca se vuelve a mandar. Antes se revisa si el PAC
+     * ya la tiene: si la tiene, queda registrada como timbrada. Contesta 202 mientras el PAC
+     * confirma que no la timbró. Una que no está en cola contesta 409 invoice_not_queued.
+     *
+     * POST /v1/invoices/{id}/discard
+     *
+     * @param string $id
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     livemode: bool,
+     *     object: 'invoice',
+     *     issuer: string,
+     *     branch: string|null,
+     *     cost_center: string|null,
+     *     type: 'I'|'E'|'P'|'T'|'N',
+     *     status: 'draft'|'processing'|'pending'|'valid'|'rejected'|'canceled',
+     *     uuid: string|null,
+     *     series: string|null,
+     *     folio: string|null,
+     *     date: string|null,
+     *     customer: array{tax_id: string|null, legal_name: string|null, tax_system?: string, zip?: string, foreign?: array<string, mixed>},
+     *     use: string|null,
+     *     payment_form: string|null,
+     *     payment_method: string|null,
+     *     payment_terms: string|null,
+     *     notes: string|null,
+     *     currency: string,
+     *     exchange_rate: float|int|null,
+     *     items: list<array<string, mixed>>,
+     *     subtotal: float|int|null,
+     *     discount: float|int|null,
+     *     taxes: array{iva: float|int|null, ieps: float|null, iva_withheld: float|null, isr_withheld: float|null, local_transferred: float|null, local_withheld: float|null}|null,
+     *     total: float|int|null,
+     *     payment_status: 'paid'|'partial'|'unpaid'|null,
+     *     amount_due: float|int|null,
+     *     amount_paid: float|int|null,
+     *     paid_on: string|null,
+     *     due_date: string|null,
+     *     related: array<string, mixed>|null,
+     *     payment?: array{date: string|null, payment_form: string|null, currency: string, exchange_rate: float|int|null, amount: float|int, operation_number: string|null, documents: list<array<string, mixed>>}|null,
+     *     payroll?: array{type: 'O'|'E', calculation: 'fiscalisto'|'external', periodicity: string, period: array<string, mixed>, days: float|int, references: array<string, mixed>|null, employer: array<string, mixed>, employee: array<string, mixed>, perceptions: list<array<string, mixed>>, deductions: list<array<string, mixed>>, other_payments: list<array<string, mixed>>, separation?: array<string, mixed>, retirement?: array<string, mixed>, disabilities?: list<array<string, mixed>>, imss_days?: array<string, mixed>, totals: array<string, mixed>},
+     *     global?: array<string, mixed>,
+     *     cancellation: array{status: string|null, motive: string|null, substitution: string|null, canceled_at: string|null, next_attempt_at: string|null, error: string|null}|null,
+     *     email: array{to: string|null, cc: string|null, sent_at: string|null, status: 'sent'|'delayed'|'delivered'|'opened'|'bounced'|'complained', recipients: list<array<string, mixed>>}|null,
+     *     error: array{message: string, sat_code: string|null, raw: string}|null,
+     *     recurring_invoice: string|null,
+     *     tickets: list<string>,
+     *     origin: array{type: 'app'|'api'|'assistant'|'point_of_sale'|'autofactura'|'invoice_link'|'quote'|'recurring_invoice'|'global_invoice', name: string|null}|null,
+     *     created_at: string|null,
+     *     metadata: array<string, mixed>,
+     *     draft?: array{updated_at: string|null, awaiting_approval: bool, stamping: bool, scheduled_at: string|null, send_email: bool, email_cc: string|null},
+     *     warnings?: list<string>,
+     *     email_error?: string,
+     *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string},
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/facturas/discard-queued-invoice
+     */
+    public function discard(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/invoices/' . rawurlencode($id) . '/discard', ['idempotent' => true], $options);
+    }
 }

@@ -82,6 +82,33 @@ final class ConsolidationEliminations
     }
 
     /**
+     * Copiar las eliminaciones del mes anterior
+     *
+     * Copia a month las eliminaciones del mes anterior, como «Copiar del mes anterior» en
+     * Consolidación; contesta la lista copiada. Un mes que ya tiene eliminaciones, o un mes
+     * anterior sin ellas, contesta parameter_invalid en month. Son de toda la empresa: una llave
+     * limitada a algunos emisores contesta issuer_not_allowed.
+     *
+     * POST /v1/accounting/consolidation_eliminations/copy
+     *
+     * @param array{issuer?: string, month: string} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'list',
+     *     data: list<array{id: string, livemode: bool, object: 'consolidation_elimination', issuer: string, month: string, description: string, rfcs: list<string>, lines: list<array<string, mixed>>, updated_at: string|null}>,
+     *     has_more: bool,
+     *     url: string,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/copy-consolidation-eliminations
+     */
+    public function copy(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/accounting/consolidation_eliminations/copy', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
      * Cambiar una eliminación de consolidación
      *
      * La reemplaza con lo que manda.

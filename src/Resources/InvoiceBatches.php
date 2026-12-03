@@ -118,4 +118,41 @@ final class InvoiceBatches
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('GET', '/v1/invoice_batches/' . rawurlencode($id), [], $options);
     }
+
+    /**
+     * Timbrar lo que falta de un lote
+     *
+     * Como «Timbrar las que faltan» en Facturar en lote: vuelve a timbrar en segundo plano las
+     * facturas del lote que fallaron o quedaron como borrador (cada una manda invoice.stamped o
+     * invoice.failed). Contesta el lote, ya timbrando (status processing). Uno que se está
+     * timbrando o sin facturas por timbrar contesta 409 batch_not_retryable. En pruebas cuentan
+     * contra las del día, como al crearlo.
+     *
+     * POST /v1/invoice_batches/{id}/retry
+     *
+     * @param string $id
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     livemode: bool,
+     *     object: 'invoice_batch',
+     *     issuer: string,
+     *     name: string,
+     *     status: 'processing'|'completed',
+     *     total: int,
+     *     stamped: int,
+     *     failed: int,
+     *     processing?: int,
+     *     created_at: string|null,
+     *     completed_at: string|null,
+     *     invoices?: list<array{index: int, reference: string|null, status: 'processing'|'valid'|'failed', invoice: string|null, uuid: string|null, total: float|int, error: string|null, warnings?: list<string>}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/lotes/retry-invoice-batch
+     */
+    public function retry(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/invoice_batches/' . rawurlencode($id) . '/retry', ['idempotent' => true], $options);
+    }
 }

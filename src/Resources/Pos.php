@@ -54,7 +54,9 @@ final class Pos
      * Listar turnos y cortes de caja
      *
      * Los turnos abiertos y cerrados de las cajas del emisor, con ventas brutas, fondo inicial y
-     * diferencias de Corte Z.
+     * diferencias de Corte Z. En una empresa, como los ve en la caja la persona que creó la llave:
+     * pide su permiso «Ver tickets de autofactura», y en una caja con corte a ciegas, a quien no
+     * es supervisor no le muestra lo esperado ni la diferencia (`null`).
      *
      * GET /v1/pos/sessions
      *
@@ -73,6 +75,234 @@ final class Pos
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('GET', '/v1/pos/sessions', ['query' => $params], $options);
+    }
+
+    /**
+     * Abrir un turno de caja
+     *
+     * Abre el turno de una caja con su fondo inicial, como «Abrir turno» en la caja. La llave
+     * cobra como la persona que la creó: necesita su permiso de Punto de venta y su RFC, y si esa
+     * persona es un cajero (Configurar caja › Cajeros y PIN), solo en sus cajas; una caja con PIN
+     * de cajero obligatorio solo la abre uno de sus cajeros. Queda marcado «vía API» en el corte.
+     *
+     * POST /v1/pos/sessions
+     *
+     * @param array{
+     *     issuer?: string,
+     *     register_id?: string,
+     *     opening_cash: float|int,
+     *     notes?: string,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     object: 'pos_session',
+     *     livemode: bool,
+     *     issuer: string,
+     *     register_id: string|null,
+     *     register_name: string,
+     *     status: 'open'|'closed',
+     *     close_mode: string,
+     *     opening_cash: float|int,
+     *     expected_cash: float|int|null,
+     *     counted_cash: float|int|null,
+     *     cash_difference: float|int|null,
+     *     ticket_count: int,
+     *     gross_sales: float|int,
+     *     opened_at: string,
+     *     closed_at: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/punto-de-venta/open-pos-session
+     */
+    public function openSession(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/pos/sessions', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Registrar un ingreso o retiro de efectivo
+     *
+     * Un fondo o ingreso (`in`) o un retiro o sangría (`out`) del cajón en un turno abierto.
+     * Cuenta en el efectivo esperado del corte.
+     *
+     * POST /v1/pos/sessions/{id}/cash_movements
+     *
+     * @param string $id
+     * @param array{issuer?: string, kind: 'in'|'out', amount: float|int, reason: string} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     object: 'pos_cash_movement',
+     *     livemode: bool,
+     *     issuer: string,
+     *     session_id: string,
+     *     kind: 'in'|'out',
+     *     amount: float|int,
+     *     reason: string,
+     *     created_at: string,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/punto-de-venta/create-pos-cash-movement
+     */
+    public function createCashMovement(string $id, array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/pos/sessions/' . rawurlencode($id) . '/cash_movements', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Cobrar una venta
+     *
+     * Cobra una venta en un turno abierto, como en la caja: los precios, promociones, impuestos y
+     * descuentos los calcula Fiscalisto con las reglas de la caja, descuenta existencias del
+     * almacén del turno y crea su ticket, que el cliente factura en el portal de autofactura o
+     * entra en la factura global. Un descuento o precio que la caja pide autorizar con PIN de
+     * supervisor solo lo da una llave de un administrador.
+     *
+     * POST /v1/pos/sessions/{id}/sales
+     *
+     * @param string $id
+     * @param array{
+     *     issuer?: string,
+     *     items: list<array{product_id?: int, description?: string, quantity: float|int, unit_price?: float|int, price_includes_tax?: bool, product_key?: string, unit_key?: string, iva?: '0'|'0.16'|'0.08'|'exento', discount_pct?: float|int, discount_amount?: float|int, variant_id?: string, modifier_option_ids?: list<string>, note?: string}>,
+     *     payments: list<array{method: '28'|'01'|'03'|'04'|'08'|'store_credit'|'credit', amount: float|int, reference?: string, store_credit_code?: string, card_last4?: string, auth_code?: string}>,
+     *     global_discount?: array{kind: 'percent'|'amount', value: float|int},
+     *     customer_tax_id?: string,
+     *     customer_name?: string,
+     *     customer_email?: string,
+     *     tip?: float|int,
+     *     coupon_code?: string,
+     *     loyalty_account_id?: string,
+     *     loyalty_redeem_points?: int,
+     *     receipt_email?: string,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     object: 'pos_sale',
+     *     livemode: bool,
+     *     issuer: string,
+     *     ticket: string,
+     *     session_id: string,
+     *     register_id: string|null,
+     *     folio: string,
+     *     code: string,
+     *     sold_at: string,
+     *     customer_tax_id: string|null,
+     *     customer_name: string|null,
+     *     customer_email: string|null,
+     *     lines: list<array{line_index: int, product_id: int|null, description: string, product_key: string, unit_key: string, quantity: float|int, unit_price: float|int, discount: float|int, subtotal: float|int, iva: float|int, ieps: float|int, total: float|int}>,
+     *     subtotal: float|int,
+     *     discount_total: float|int,
+     *     ieps_total: float|int,
+     *     iva_total: float|int,
+     *     local_tax_total: float|int,
+     *     total: float|int,
+     *     tip: float|int,
+     *     payments: list<array{method: string, amount: float|int, tendered: float|int, change: float|int, reference: string|null}>,
+     *     amount_tendered: float|int,
+     *     change: float|int,
+     *     self_invoice_url: string|null,
+     *     receipt_emailed_to: string|null,
+     *     receipt_email_error: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/punto-de-venta/create-pos-sale
+     */
+    public function createSale(string $id, array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/pos/sessions/' . rawurlencode($id) . '/sales', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Registrar una devolución
+     *
+     * Devuelve renglones de una venta en un turno abierto y reembolsa, como «Devolución» en la
+     * caja: nunca más de lo que se pagó de esa forma. Si la venta ya se facturó, timbra la nota de
+     * crédito, y para eso la persona de la llave necesita el permiso de timbrar.
+     *
+     * POST /v1/pos/sessions/{id}/returns
+     *
+     * @param string $id
+     * @param array{
+     *     issuer?: string,
+     *     ticket_id: string,
+     *     items: list<array{line_index: int, quantity: float|int, disposition: 'restock'|'merma'}>,
+     *     refund_method: '28'|'01'|'03'|'04'|'store_credit'|'credit'|'exchange',
+     *     reason: string,
+     *     credit_note?: bool,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     object: 'pos_return',
+     *     livemode: bool,
+     *     issuer: string,
+     *     session_id: string,
+     *     ticket_id: string,
+     *     items: list<array{line_index: int, product_id: int|null, description: string, quantity: float|int, refund_total: float|int, disposition: 'restock'|'merma'}>,
+     *     refund_method: string,
+     *     refund_amount: float|int,
+     *     store_credit_code: string|null,
+     *     credit_note_uuid: string|null,
+     *     reason: string,
+     *     created_at: string,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/punto-de-venta/create-pos-return
+     */
+    public function createReturn(string $id, array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/pos/sessions/' . rawurlencode($id) . '/returns', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Cerrar un turno (corte de caja)
+     *
+     * Cierra el turno con el efectivo contado y guarda su Corte Z. Con corte ciego, quien no es
+     * supervisor no ve el efectivo esperado ni la diferencia. Avisa con el webhook
+     * pos.shift_closed.
+     *
+     * POST /v1/pos/sessions/{id}/close
+     *
+     * @param string $id
+     * @param array{
+     *     issuer?: string,
+     *     counted_cash: float|int,
+     *     denominations?: array<string, mixed>,
+     *     variance_reason?: string,
+     *     notes?: string,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     object: 'pos_session',
+     *     livemode: bool,
+     *     issuer: string,
+     *     register_id: string|null,
+     *     register_name: string,
+     *     status: 'open'|'closed',
+     *     close_mode: string,
+     *     opening_cash: float|int,
+     *     expected_cash: float|int|null,
+     *     counted_cash: float|int|null,
+     *     cash_difference: float|int|null,
+     *     ticket_count: int,
+     *     gross_sales: float|int,
+     *     opened_at: string,
+     *     closed_at: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/punto-de-venta/close-pos-session
+     */
+    public function closeSession(string $id, array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/pos/sessions/' . rawurlencode($id) . '/close', ['body' => $params, 'idempotent' => true], $options);
     }
 
     /**

@@ -44,6 +44,7 @@ final class PayrollProvisions
      *     posted: array{imss: float|int, sar: float|int, infonavit: float|int, payroll_tax: float|int}|null,
      *     employees: list<array{employee: string|null, name: string, sbc: float|int, days_health: float|int, days_disability_life: float|int, days_retirement: float|int, minimum_wage: bool, imss: float|int, sar: float|int, infonavit: float|int}>,
      *     payroll_tax_states: list<array{state: string, base: float|int, amount: float|int}>,
+     *     registrations: list<array{employer_registration: string, label: string|null, employer_risk_premium: float|int, employer_risk_premium_saved: bool, emision_risk_premium: float|int|null, employees_count: int, imss: float|int, sar: float|int, infonavit: float|int}>,
      *     manual_entry: string|null,
      * }
      * @throws FiscalistoException
@@ -72,6 +73,7 @@ final class PayrollProvisions
      * @param array{
      *     issuer?: string,
      *     employer_risk_premium?: float|int,
+     *     employer_risk_premiums?: array<string, mixed>,
      *     imss?: float|int,
      *     sar?: float|int,
      *     infonavit?: float|int,
@@ -90,6 +92,7 @@ final class PayrollProvisions
      *     posted: array{imss: float|int, sar: float|int, infonavit: float|int, payroll_tax: float|int}|null,
      *     employees: list<array{employee: string|null, name: string, sbc: float|int, days_health: float|int, days_disability_life: float|int, days_retirement: float|int, minimum_wage: bool, imss: float|int, sar: float|int, infonavit: float|int}>,
      *     payroll_tax_states: list<array{state: string, base: float|int, amount: float|int}>,
+     *     registrations: list<array{employer_registration: string, label: string|null, employer_risk_premium: float|int, employer_risk_premium_saved: bool, emision_risk_premium: float|int|null, employees_count: int, imss: float|int, sar: float|int, infonavit: float|int}>,
      *     manual_entry: string|null,
      * }
      * @throws FiscalistoException
@@ -123,6 +126,7 @@ final class PayrollProvisions
      *     posted: array{imss: float|int, sar: float|int, infonavit: float|int, payroll_tax: float|int}|null,
      *     employees: list<array{employee: string|null, name: string, sbc: float|int, days_health: float|int, days_disability_life: float|int, days_retirement: float|int, minimum_wage: bool, imss: float|int, sar: float|int, infonavit: float|int}>,
      *     payroll_tax_states: list<array{state: string, base: float|int, amount: float|int}>,
+     *     registrations: list<array{employer_registration: string, label: string|null, employer_risk_premium: float|int, employer_risk_premium_saved: bool, emision_risk_premium: float|int|null, employees_count: int, imss: float|int, sar: float|int, infonavit: float|int}>,
      *     manual_entry: string|null,
      * }
      * @throws FiscalistoException

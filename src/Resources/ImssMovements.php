@@ -34,6 +34,7 @@ final class ImssMovements
      *     date: string,
      *     integrated_daily_salary?: float|int|null,
      *     exit_reason?: '1'|'2'|'3'|'4'|'5'|'6'|'7'|'8'|'9'|'A'|null,
+     *     employer_registration?: string|null,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
@@ -41,6 +42,7 @@ final class ImssMovements
      *     livemode: bool,
      *     object: 'imss_movement',
      *     issuer: string,
+     *     employer_registration: string|null,
      *     employee: string,
      *     employee_number: string,
      *     employee_name: string,
@@ -54,6 +56,8 @@ final class ImssMovements
      *     status: 'pending'|'reported',
      *     reported_at: string|null,
      *     imss_rejection: array{reason: string, rejected_at: string}|null,
+     *     due_date: string|null,
+     *     idse_submission: array{status: 'sending'|'sent'|'unconfirmed', lote: string|null}|null,
      *     problems: list<string>,
      * }
      * @throws FiscalistoException
@@ -79,9 +83,10 @@ final class ImssMovements
      *     starting_after?: string,
      *     issuer?: string,
      *     status?: 'pending'|'reported',
+     *     employer_registration?: string,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'imss_movement', issuer: string, employee: string, employee_number: string, employee_name: string, social_security_number: string, kind: 'alta'|'reingreso'|'modificacion'|'baja', movement_type: '08'|'07'|'02', date: string, integrated_daily_salary: float|int|null, exit_reason: string|null, source: 'automatic'|'manual', status: 'pending'|'reported', reported_at: string|null, imss_rejection: array<string, mixed>|null, problems: list<string>}>
+     * @return Collection<array{id: string, livemode: bool, object: 'imss_movement', issuer: string, employer_registration: string|null, employee: string, employee_number: string, employee_name: string, social_security_number: string, kind: 'alta'|'reingreso'|'modificacion'|'baja', movement_type: '08'|'07'|'02', date: string, integrated_daily_salary: float|int|null, exit_reason: string|null, source: 'automatic'|'manual', status: 'pending'|'reported', reported_at: string|null, imss_rejection: array<string, mixed>|null, due_date: string|null, idse_submission: array<string, mixed>|null, problems: list<string>}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/nomina/list-imss-movements
      */
@@ -110,7 +115,7 @@ final class ImssMovements
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     object: 'list',
-     *     data: list<array{id: string, livemode: bool, object: 'imss_movement', issuer: string, employee: string, employee_number: string, employee_name: string, social_security_number: string, kind: 'alta'|'reingreso'|'modificacion'|'baja', movement_type: '08'|'07'|'02', date: string, integrated_daily_salary: float|int|null, exit_reason: string|null, source: 'automatic'|'manual', status: 'pending'|'reported', reported_at: string|null, imss_rejection: array<string, mixed>|null, problems: list<string>}>,
+     *     data: list<array{id: string, livemode: bool, object: 'imss_movement', issuer: string, employer_registration: string|null, employee: string, employee_number: string, employee_name: string, social_security_number: string, kind: 'alta'|'reingreso'|'modificacion'|'baja', movement_type: '08'|'07'|'02', date: string, integrated_daily_salary: float|int|null, exit_reason: string|null, source: 'automatic'|'manual', status: 'pending'|'reported', reported_at: string|null, imss_rejection: array<string, mixed>|null, due_date: string|null, idse_submission: array<string, mixed>|null, problems: list<string>}>,
      *     has_more: bool,
      *     url: string,
      * }
@@ -137,6 +142,7 @@ final class ImssMovements
      *     livemode: bool,
      *     object: 'imss_movement',
      *     issuer: string,
+     *     employer_registration: string|null,
      *     employee: string,
      *     employee_number: string,
      *     employee_name: string,
@@ -150,6 +156,8 @@ final class ImssMovements
      *     status: 'pending'|'reported',
      *     reported_at: string|null,
      *     imss_rejection: array{reason: string, rejected_at: string}|null,
+     *     due_date: string|null,
+     *     idse_submission: array{status: 'sending'|'sent'|'unconfirmed', lote: string|null}|null,
      *     problems: list<string>,
      * }
      * @throws FiscalistoException
@@ -174,6 +182,7 @@ final class ImssMovements
      *     date?: string,
      *     integrated_daily_salary?: float|int|null,
      *     exit_reason?: '1'|'2'|'3'|'4'|'5'|'6'|'7'|'8'|'9'|'A'|null,
+     *     employer_registration?: string|null,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
@@ -181,6 +190,7 @@ final class ImssMovements
      *     livemode: bool,
      *     object: 'imss_movement',
      *     issuer: string,
+     *     employer_registration: string|null,
      *     employee: string,
      *     employee_number: string,
      *     employee_name: string,
@@ -194,6 +204,8 @@ final class ImssMovements
      *     status: 'pending'|'reported',
      *     reported_at: string|null,
      *     imss_rejection: array{reason: string, rejected_at: string}|null,
+     *     due_date: string|null,
+     *     idse_submission: array{status: 'sending'|'sent'|'unconfirmed', lote: string|null}|null,
      *     problems: list<string>,
      * }
      * @throws FiscalistoException

@@ -212,4 +212,61 @@ final class Tickets
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('DELETE', '/v1/tickets/' . rawurlencode($id), [], $options);
     }
+
+    /**
+     * Facturar un ticket a un cliente
+     *
+     * Como «Facturar a un cliente» en la app: timbra la factura del ticket (o de lo que queda por
+     * facturar) con los datos fiscales que el cliente le mandó, como la haría el portal, también
+     * si ya pasó su plazo (mientras la factura global no lo haya tomado). En una empresa la llave
+     * factura como la persona que la creó: necesita sus permisos de tickets y de timbrar, y su
+     * límite de aprobación. Responde el ticket, con su factura en `invoice`.
+     *
+     * POST /v1/tickets/{id}/invoice
+     *
+     * @param string $id
+     * @param array{
+     *     tax_id: string,
+     *     legal_name: string,
+     *     tax_system: string,
+     *     zip: string,
+     *     email?: string,
+     *     foreign?: array{country: string, tax_id: string},
+     *     cfdi_use: string,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     livemode: bool,
+     *     object: 'ticket',
+     *     issuer: string,
+     *     folio: string,
+     *     code: string,
+     *     status: 'pending'|'invoiced'|'global'|'canceled',
+     *     url: string|null,
+     *     total: float|int,
+     *     tip: float|int,
+     *     payment_form: string,
+     *     description: string,
+     *     product_key: string,
+     *     lines: list<array{product: string|null, description: string, product_key: string, unit_key: string, iva: string|null, local_taxes: list<array<string, mixed>>, ieps: float|int|null, ieps_factor: 'Tasa'|'Cuota'|null, detail: string|null, quantity: float|int, total: float|int}>,
+     *     sold_at: string,
+     *     invoiceable_until: string,
+     *     invoice: string|null,
+     *     global_invoice: string|null,
+     *     invoiced_amount: float|int,
+     *     customer: array{tax_id: string, legal_name: string|null}|null,
+     *     branch: string|null,
+     *     buyer: array{name: string|null, email: string|null}|null,
+     *     metadata: array<string, mixed>,
+     *     created_at: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/autofactura/invoice-ticket
+     */
+    public function invoice(string $id, array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/tickets/' . rawurlencode($id) . '/invoice', ['body' => $params, 'idempotent' => true], $options);
+    }
 }

@@ -315,4 +315,116 @@ final class RecurringInvoices
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('POST', '/v1/recurring_invoices/' . rawurlencode($id) . '/run', ['idempotent' => true], $options);
     }
+
+    /**
+     * Ver su actualización por INPC
+     *
+     * Si su precio sube cada año lo que subió el INPC (una renta, una iguala): en qué mes, desde
+     * qué INPC base, con qué tope y mínimo, y si se aplica solo o espera a que lo decida.
+     *
+     * GET /v1/recurring_invoices/{id}/inpc
+     *
+     * @param string $id
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'recurring_invoice_inpc',
+     *     livemode: bool,
+     *     recurring_invoice: string,
+     *     enabled: bool,
+     *     month: int|null,
+     *     base_period: string|null,
+     *     rounding: 'cent'|'peso'|'ten'|null,
+     *     cap_percent: float|int|null,
+     *     floor_percent: float|int|null,
+     *     apply: 'propose'|'auto'|null,
+     *     notify_customer: bool|null,
+     *     automatic_index: bool,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/facturas-recurrentes/get-recurring-invoice-inpc
+     */
+    public function getInpc(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/recurring_invoices/' . rawurlencode($id) . '/inpc', [], $options);
+    }
+
+    /**
+     * Actualizar con el INPC cada año
+     *
+     * Como «Actualizar con el INPC cada año» en la app: cada año, en month, su precio sube lo que
+     * subió el INPC desde base_period. La primera vez month y base_period son obligatorios;
+     * después, lo que no mande se queda como está. Con apply propose, el ajuste espera en GET
+     * /v1/inpc_adjustments. En una empresa, lo cambia la persona que creó la llave si puede
+     * cambiar precios (productos:editar); apply auto en una recurrente que se timbra sola pide
+     * además que esa persona pueda timbrarla sin aprobación.
+     *
+     * POST /v1/recurring_invoices/{id}/inpc
+     *
+     * @param string $id
+     * @param array{
+     *     month?: int,
+     *     base_period?: string,
+     *     rounding?: 'cent'|'peso'|'ten',
+     *     cap_percent?: float|int|null,
+     *     floor_percent?: float|int|null,
+     *     apply?: 'propose'|'auto',
+     *     notify_customer?: bool,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'recurring_invoice_inpc',
+     *     livemode: bool,
+     *     recurring_invoice: string,
+     *     enabled: bool,
+     *     month: int|null,
+     *     base_period: string|null,
+     *     rounding: 'cent'|'peso'|'ten'|null,
+     *     cap_percent: float|int|null,
+     *     floor_percent: float|int|null,
+     *     apply: 'propose'|'auto'|null,
+     *     notify_customer: bool|null,
+     *     automatic_index: bool,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/facturas-recurrentes/update-recurring-invoice-inpc
+     */
+    public function updateInpc(string $id, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/recurring_invoices/' . rawurlencode($id) . '/inpc', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Dejar de actualizar con el INPC
+     *
+     * Su precio ya no sube con el INPC; un ajuste por decidir se va con ella. Contesta cómo queda
+     * (enabled false).
+     *
+     * DELETE /v1/recurring_invoices/{id}/inpc
+     *
+     * @param string $id
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'recurring_invoice_inpc',
+     *     livemode: bool,
+     *     recurring_invoice: string,
+     *     enabled: bool,
+     *     month: int|null,
+     *     base_period: string|null,
+     *     rounding: 'cent'|'peso'|'ten'|null,
+     *     cap_percent: float|int|null,
+     *     floor_percent: float|int|null,
+     *     apply: 'propose'|'auto'|null,
+     *     notify_customer: bool|null,
+     *     automatic_index: bool,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/facturas-recurrentes/delete-recurring-invoice-inpc
+     */
+    public function deleteInpc(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('DELETE', '/v1/recurring_invoices/' . rawurlencode($id) . '/inpc', [], $options);
+    }
 }

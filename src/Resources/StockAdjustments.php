@@ -122,4 +122,107 @@ final class StockAdjustments
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('GET', '/v1/stock_adjustments/' . rawurlencode($id), [], $options);
     }
+
+    /**
+     * Aprobar un ajuste
+     *
+     * Un ajuste que espera aprobación (status pending, hecho en la app con «Aprobar ajustes»
+     * encendido) pasa su paso; con el último se aplica (status applied). La llave actúa como quien
+     * la creó, con su acceso en la empresa: debe poder aprobar ese paso, y no el ajuste que esa
+     * persona hizo (team_permission_denied, inventory_refused).
+     *
+     * POST /v1/stock_adjustments/{id}/approve
+     *
+     * @param string $id
+     * @param array{note?: string} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     livemode: bool,
+     *     object: 'stock_adjustment',
+     *     metadata: array<string, mixed>,
+     *     issuer: string,
+     *     warehouse: string,
+     *     reason: 'shrinkage'|'theft'|'damage'|'expiration'|'internal_use'|'gift'|'initial'|'surplus'|'count'|'other',
+     *     note: string|null,
+     *     status: 'applied'|'pending'|'rejected'|'reversed',
+     *     value: float|int,
+     *     lines: list<array{product: string, quantity: float|int, unit_cost: float|int|null, lot: string|null}>,
+     *     created_at: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/inventario/approve-stock-adjustment
+     */
+    public function approve(string $id, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/stock_adjustments/' . rawurlencode($id) . '/approve', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Rechazar un ajuste
+     *
+     * Un ajuste que espera aprobación queda rechazado (status rejected): nada se mueve. La llave
+     * actúa como quien la creó, como al aprobar.
+     *
+     * POST /v1/stock_adjustments/{id}/reject
+     *
+     * @param string $id
+     * @param array{note?: string} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     livemode: bool,
+     *     object: 'stock_adjustment',
+     *     metadata: array<string, mixed>,
+     *     issuer: string,
+     *     warehouse: string,
+     *     reason: 'shrinkage'|'theft'|'damage'|'expiration'|'internal_use'|'gift'|'initial'|'surplus'|'count'|'other',
+     *     note: string|null,
+     *     status: 'applied'|'pending'|'rejected'|'reversed',
+     *     value: float|int,
+     *     lines: list<array{product: string, quantity: float|int, unit_cost: float|int|null, lot: string|null}>,
+     *     created_at: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/inventario/reject-stock-adjustment
+     */
+    public function reject(string $id, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/stock_adjustments/' . rawurlencode($id) . '/reject', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Deshacer un ajuste
+     *
+     * Lo que movió un ajuste aplicado regresa (status reversed), como «Deshacer» en la app. Uno
+     * que no está aplicado: 400 inventory_refused.
+     *
+     * POST /v1/stock_adjustments/{id}/reverse
+     *
+     * @param string $id
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     livemode: bool,
+     *     object: 'stock_adjustment',
+     *     metadata: array<string, mixed>,
+     *     issuer: string,
+     *     warehouse: string,
+     *     reason: 'shrinkage'|'theft'|'damage'|'expiration'|'internal_use'|'gift'|'initial'|'surplus'|'count'|'other',
+     *     note: string|null,
+     *     status: 'applied'|'pending'|'rejected'|'reversed',
+     *     value: float|int,
+     *     lines: list<array{product: string, quantity: float|int, unit_cost: float|int|null, lot: string|null}>,
+     *     created_at: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/inventario/reverse-stock-adjustment
+     */
+    public function reverse(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/stock_adjustments/' . rawurlencode($id) . '/reverse', ['idempotent' => true], $options);
+    }
 }

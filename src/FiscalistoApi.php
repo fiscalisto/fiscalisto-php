@@ -44,6 +44,15 @@ abstract class FiscalistoApi extends Core
     /** Cuentas por cobrar. */
     public readonly Resources\Customers $customers;
 
+    /** Cuentas por cobrar. */
+    public readonly Resources\CollectionSettings $collectionSettings;
+
+    /** Cuentas por cobrar. */
+    public readonly Resources\CollectionReminders $collectionReminders;
+
+    /** Cuentas por cobrar. */
+    public readonly Resources\OnlinePaymentSettings $onlinePaymentSettings;
+
     /** Flujo de efectivo. */
     public readonly Resources\CashForecast $cashForecast;
 
@@ -94,6 +103,18 @@ abstract class FiscalistoApi extends Core
 
     /** Nómina. */
     public readonly Resources\ImssFiles $imssFiles;
+
+    /** Nómina. */
+    public readonly Resources\Idse $idse;
+
+    /** Nómina. */
+    public readonly Resources\IdseSubmissions $idseSubmissions;
+
+    /** Nómina. */
+    public readonly Resources\IdseLotes $idseLotes;
+
+    /** Nómina. */
+    public readonly Resources\IdseEmisiones $idseEmisiones;
 
     /** Nómina. */
     public readonly Resources\EmployeeDeductions $employeeDeductions;
@@ -245,6 +266,60 @@ abstract class FiscalistoApi extends Core
     /** Inventario. */
     public readonly Resources\ProductionOrders $productionOrders;
 
+    /** Órdenes de compra. */
+    public readonly Resources\PurchaseOrders $purchaseOrders;
+
+    /** Órdenes de compra. */
+    public readonly Resources\DirectPurchases $directPurchases;
+
+    /** Órdenes de compra. */
+    public readonly Resources\PurchaseOrderPayments $purchaseOrderPayments;
+
+    /** Órdenes de compra. */
+    public readonly Resources\PurchaseApprovalSteps $purchaseApprovalSteps;
+
+    /** Órdenes de compra. */
+    public readonly Resources\PurchaseProjects $purchaseProjects;
+
+    /** Órdenes de compra. */
+    public readonly Resources\PurchaseSchedules $purchaseSchedules;
+
+    /** Portal de proveedores. */
+    public readonly Resources\SupplierPortalSettings $supplierPortalSettings;
+
+    /** Portal de proveedores. */
+    public readonly Resources\SupplierPortalRequirements $supplierPortalRequirements;
+
+    /** Portal de proveedores. */
+    public readonly Resources\PortalSuppliers $portalSuppliers;
+
+    /** Órdenes de compra. */
+    public readonly Resources\PaymentPlanTemplates $paymentPlanTemplates;
+
+    /** Órdenes de compra. */
+    public readonly Resources\Requisitions $requisitions;
+
+    /** Órdenes de compra. */
+    public readonly Resources\SupplierProducts $supplierProducts;
+
+    /** Órdenes de compra. */
+    public readonly Resources\SupplierPriceRequests $supplierPriceRequests;
+
+    /** Inventario. */
+    public readonly Resources\StockTransfers $stockTransfers;
+
+    /** Inventario. */
+    public readonly Resources\StockCounts $stockCounts;
+
+    /** Inventario. */
+    public readonly Resources\InventorySettings $inventorySettings;
+
+    /** Inventario. */
+    public readonly Resources\ReorderSuggestions $reorderSuggestions;
+
+    /** Inventario. */
+    public readonly Resources\InventoryReport $inventoryReport;
+
     /** Catálogos del SAT. */
     public readonly Resources\SatCatalogs $satCatalogs;
 
@@ -266,6 +341,12 @@ abstract class FiscalistoApi extends Core
     /** Equipo. */
     public readonly Resources\Permissions $permissions;
 
+    /** Equipo. */
+    public readonly Resources\OrgChart $orgChart;
+
+    /** Equipo. */
+    public readonly Resources\ApprovalPolicy $approvalPolicy;
+
     /** Exportaciones. */
     public readonly Resources\Exports $exports;
 
@@ -278,8 +359,14 @@ abstract class FiscalistoApi extends Core
     /** Descargas del SAT. */
     public readonly Resources\SatRetentions $satRetentions;
 
-    /** Portal de proveedores. */
-    public readonly Resources\PortalSuppliers $portalSuppliers;
+    /** Facturas. */
+    public readonly Resources\StampQueue $stampQueue;
+
+    /** Facturas. */
+    public readonly Resources\ApprovalRequests $approvalRequests;
+
+    /** Descargas del SAT. */
+    public readonly Resources\CancellationRequests $cancellationRequests;
 
     /** Portal de proveedores. */
     public readonly Resources\SupplierInvoices $supplierInvoices;
@@ -310,6 +397,9 @@ abstract class FiscalistoApi extends Core
 
     /** Contabilidad. */
     public readonly Resources\Accounting $accounting;
+
+    /** Contabilidad. */
+    public readonly Resources\VatRefundRequests $vatRefundRequests;
 
     /** Contabilidad. */
     public readonly Resources\ManualEntries $manualEntries;
@@ -392,6 +482,12 @@ abstract class FiscalistoApi extends Core
     /** Facturas recurrentes. */
     public readonly Resources\RecurringInvoices $recurringInvoices;
 
+    /** Facturas recurrentes. */
+    public readonly Resources\InpcAdjustments $inpcAdjustments;
+
+    /** Facturas. */
+    public readonly Resources\PendingItems $pendingItems;
+
     /** Cotizaciones. */
     public readonly Resources\Quotes $quotes;
 
@@ -425,6 +521,9 @@ abstract class FiscalistoApi extends Core
         $this->invoices = new Resources\Invoices($this);
         $this->receivables = new Resources\Receivables($this);
         $this->customers = new Resources\Customers($this);
+        $this->collectionSettings = new Resources\CollectionSettings($this);
+        $this->collectionReminders = new Resources\CollectionReminders($this);
+        $this->onlinePaymentSettings = new Resources\OnlinePaymentSettings($this);
         $this->cashForecast = new Resources\CashForecast($this);
         $this->bankTransactions = new Resources\BankTransactions($this);
         $this->purchaseReceipts = new Resources\PurchaseReceipts($this);
@@ -442,6 +541,10 @@ abstract class FiscalistoApi extends Core
         $this->payrollPayouts = new Resources\PayrollPayouts($this);
         $this->imssMovements = new Resources\ImssMovements($this);
         $this->imssFiles = new Resources\ImssFiles($this);
+        $this->idse = new Resources\Idse($this);
+        $this->idseSubmissions = new Resources\IdseSubmissions($this);
+        $this->idseLotes = new Resources\IdseLotes($this);
+        $this->idseEmisiones = new Resources\IdseEmisiones($this);
         $this->employeeDeductions = new Resources\EmployeeDeductions($this);
         $this->variableSalaries = new Resources\VariableSalaries($this);
         $this->annualAdjustments = new Resources\AnnualAdjustments($this);
@@ -492,6 +595,24 @@ abstract class FiscalistoApi extends Core
         $this->stockMovements = new Resources\StockMovements($this);
         $this->stockAdjustments = new Resources\StockAdjustments($this);
         $this->productionOrders = new Resources\ProductionOrders($this);
+        $this->purchaseOrders = new Resources\PurchaseOrders($this);
+        $this->directPurchases = new Resources\DirectPurchases($this);
+        $this->purchaseOrderPayments = new Resources\PurchaseOrderPayments($this);
+        $this->purchaseApprovalSteps = new Resources\PurchaseApprovalSteps($this);
+        $this->purchaseProjects = new Resources\PurchaseProjects($this);
+        $this->purchaseSchedules = new Resources\PurchaseSchedules($this);
+        $this->supplierPortalSettings = new Resources\SupplierPortalSettings($this);
+        $this->supplierPortalRequirements = new Resources\SupplierPortalRequirements($this);
+        $this->portalSuppliers = new Resources\PortalSuppliers($this);
+        $this->paymentPlanTemplates = new Resources\PaymentPlanTemplates($this);
+        $this->requisitions = new Resources\Requisitions($this);
+        $this->supplierProducts = new Resources\SupplierProducts($this);
+        $this->supplierPriceRequests = new Resources\SupplierPriceRequests($this);
+        $this->stockTransfers = new Resources\StockTransfers($this);
+        $this->stockCounts = new Resources\StockCounts($this);
+        $this->inventorySettings = new Resources\InventorySettings($this);
+        $this->reorderSuggestions = new Resources\ReorderSuggestions($this);
+        $this->inventoryReport = new Resources\InventoryReport($this);
         $this->satCatalogs = new Resources\SatCatalogs($this);
         $this->satLists = new Resources\SatLists($this);
         $this->cfdiVerifications = new Resources\CfdiVerifications($this);
@@ -499,11 +620,15 @@ abstract class FiscalistoApi extends Core
         $this->invitations = new Resources\Invitations($this);
         $this->roles = new Resources\Roles($this);
         $this->permissions = new Resources\Permissions($this);
+        $this->orgChart = new Resources\OrgChart($this);
+        $this->approvalPolicy = new Resources\ApprovalPolicy($this);
         $this->exports = new Resources\Exports($this);
         $this->satDownloads = new Resources\SatDownloads($this);
         $this->satInvoices = new Resources\SatInvoices($this);
         $this->satRetentions = new Resources\SatRetentions($this);
-        $this->portalSuppliers = new Resources\PortalSuppliers($this);
+        $this->stampQueue = new Resources\StampQueue($this);
+        $this->approvalRequests = new Resources\ApprovalRequests($this);
+        $this->cancellationRequests = new Resources\CancellationRequests($this);
         $this->supplierInvoices = new Resources\SupplierInvoices($this);
         $this->payableInvoices = new Resources\PayableInvoices($this);
         $this->payouts = new Resources\Payouts($this);
@@ -514,6 +639,7 @@ abstract class FiscalistoApi extends Core
         $this->tickets = new Resources\Tickets($this);
         $this->pos = new Resources\Pos($this);
         $this->accounting = new Resources\Accounting($this);
+        $this->vatRefundRequests = new Resources\VatRefundRequests($this);
         $this->manualEntries = new Resources\ManualEntries($this);
         $this->automaticEntries = new Resources\AutomaticEntries($this);
         $this->prepaidExpenses = new Resources\PrepaidExpenses($this);
@@ -541,6 +667,8 @@ abstract class FiscalistoApi extends Core
         $this->bankMovements = new Resources\BankMovements($this);
         $this->storeConnections = new Resources\StoreConnections($this);
         $this->recurringInvoices = new Resources\RecurringInvoices($this);
+        $this->inpcAdjustments = new Resources\InpcAdjustments($this);
+        $this->pendingItems = new Resources\PendingItems($this);
         $this->quotes = new Resources\Quotes($this);
         $this->salesOrders = new Resources\SalesOrders($this);
         $this->apiKeys = new Resources\ApiKeys($this);

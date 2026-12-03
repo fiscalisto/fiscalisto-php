@@ -71,4 +71,35 @@ final class ClosedPeriod
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('POST', '/v1/accounting/closed_period', ['body' => $params, 'idempotent' => true], $options);
     }
+
+    /**
+     * Ver qué cambió en un mes cerrado
+     *
+     * Las cuentas cuyos cargos, abonos o saldo final ya no son los de cuando se cerró el mes, y
+     * los CFDI del mes que llegaron o se cancelaron después (lo que probablemente lo cambió), como
+     * avisa Cierre del mes. changed es false si el mes no está cerrado, se cerró antes de que se
+     * guardaran sus saldos o nada cambió.
+     *
+     * GET /v1/accounting/closed_period/changes
+     *
+     * @param array{month: string, issuer?: string} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'closed_period_changes',
+     *     livemode: bool,
+     *     issuer: string,
+     *     month: string,
+     *     changed: bool,
+     *     closed_at: string|null,
+     *     accounts: list<array{number: string, name: string, before: array<string, mixed>, now: array<string, mixed>}>,
+     *     cfdi: list<array{uuid: string, date: string, type: string, total: float|int, counterparty: string, reason: 'new'|'canceled'}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/get-closed-period-changes
+     */
+    public function changes(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/accounting/closed_period/changes', ['query' => $params], $options);
+    }
 }

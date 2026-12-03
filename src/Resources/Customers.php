@@ -64,6 +64,74 @@ final class Customers
     }
 
     /**
+     * Ver la cobranza de un cliente
+     *
+     * Si la cobranza automática le recuerda lo que debe, si está en pausa, sus días de crédito y
+     * cómo puede pagar en línea, como en su ficha en Clientes.
+     *
+     * GET /v1/customers/{id}/collection
+     *
+     * @param string $id
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'customer_collection',
+     *     issuer: string,
+     *     livemode: bool,
+     *     customer: string,
+     *     tax_id: string,
+     *     reminders: 'auto'|'off',
+     *     paused_until: string|null,
+     *     credit_days: int|null,
+     *     online_payments: 'auto'|'off'|'always'|'stripe'|'mercadopago',
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/get-customer-collection
+     */
+    public function getCollection(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/customers/' . rawurlencode($id) . '/collection', [], $options);
+    }
+
+    /**
+     * Pausar o quitar los recordatorios de un cliente
+     *
+     * reminders off: nunca se le recuerda; paused_until: sin recordatorios hasta ese día;
+     * online_payments: su cobro en línea. Lo que no mande se queda como está. En una empresa, lo
+     * cambia la persona que creó la llave si puede editar clientes (clientes:editar);
+     * online_payments, solo quien administra las cuentas (empresa:cuentas) y trabaja con todos sus
+     * RFC.
+     *
+     * POST /v1/customers/{id}/collection
+     *
+     * @param string $id
+     * @param array{
+     *     reminders?: 'auto'|'off',
+     *     paused_until?: string|null,
+     *     online_payments?: 'auto'|'off'|'always'|'stripe'|'mercadopago',
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'customer_collection',
+     *     issuer: string,
+     *     livemode: bool,
+     *     customer: string,
+     *     tax_id: string,
+     *     reminders: 'auto'|'off',
+     *     paused_until: string|null,
+     *     credit_days: int|null,
+     *     online_payments: 'auto'|'off'|'always'|'stripe'|'mercadopago',
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/update-customer-collection
+     */
+    public function updateCollection(string $id, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/customers/' . rawurlencode($id) . '/collection', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
      * Crear un cliente
      *
      * Un cliente del catálogo del emisor, con sus datos fiscales como vienen en su constancia. Un
