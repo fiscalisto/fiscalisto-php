@@ -47,7 +47,7 @@ final class StoreConnections
      *     consumer_key?: string,
      *     consumer_secret?: string,
      *     return_url?: string,
-     *     settings?: array{product_key?: string, unit_key?: string, iva?: '0'|'0.16'|'0.08'|'exento', description?: string, folio_prefix?: string, payment_form?: string, payment_forms?: array<string, mixed>, auto_invoice?: bool, notify_buyer?: bool},
+     *     settings: array{product_key: string, unit_key?: string, iva?: '0'|'0.16'|'0.08'|'exento', description?: string, folio_prefix?: string, payment_form?: string, payment_forms?: array<string, mixed>, auto_invoice?: bool, notify_buyer?: bool},
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
