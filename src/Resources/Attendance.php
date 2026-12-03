@@ -25,7 +25,7 @@ final class Attendance
      * El registro de jornada del emisor (LFT art. 132) del periodo, por empleado: minutos
      * trabajados contra su horario, faltas, retardos, días sin salida, marcas con notas y horas
      * extra dobles y triples por semana. Con employee, también cada día y cada marca (con sus
-     * correcciones). Hasta 92 días a la vez.
+     * correcciones). Hasta 366 días (un año) a la vez.
      *
      * GET /v1/attendance
      *
@@ -42,7 +42,9 @@ final class Attendance
      *     ordinary_week_hours: int,
      *     weekly_hours: int|null,
      *     daily_jornada: 'agreed'|'law',
-     *     employees: list<array{employee: string, name: string, number: string|null, place: string|null, worked_minutes: int, scheduled_minutes: int, absences: int, disability_days: int, vacation_days: int, late_count: int, late_minutes: int, incomplete_days: int, flagged_marks: int, overtime_double_minutes: int, overtime_triple_minutes: int, overtime_minutes: int, week_excess_minutes: int, unapproved_overtime_minutes: int, rejected_overtime_minutes: int, rest_days_worked: int, holidays_worked: int, weeks_confirmed: int, weeks_disputed: list<array<string, mixed>>, days: list<array<string, mixed>>|null, marks: list<array<string, mixed>>|null}>,
+     *     lates_per_absence: int|null,
+     *     lates_scope: 'period'|'month',
+     *     employees: list<array{employee: string, name: string, number: string|null, place: string|null, worked_minutes: int, scheduled_minutes: int, absences: int, disability_days: int, disability_by_type: array<string, mixed>, vacation_days: int, late_count: int, late_minutes: int, lates_absences: int, early_leave_count: int, early_leave_minutes: int, incomplete_days: int, flagged_marks: int, overtime_double_minutes: int, overtime_triple_minutes: int, overtime_minutes: int, week_excess_minutes: int, guardia_excess_minutes: int, unapproved_overtime_minutes: int, rejected_overtime_minutes: int, rest_days_worked: int, holidays_worked: int, sundays_worked: int, weeks_confirmed: int, weeks_disputed: list<array<string, mixed>>, days: list<array<string, mixed>>|null, marks: list<array<string, mixed>>|null}>,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/asistencia/get-attendance
@@ -76,13 +78,16 @@ final class Attendance
      *     method: 'kiosk_qr'|'kiosk_pin'|'printed_qr'|'remote'|'manual'|'api',
      *     place: string|null,
      *     distance_m: float|int|null,
-     *     flags: list<'no_location'|'far'|'imprecise'|'remote'|'new_device'|'offline'|'code_time'>,
+     *     flags: list<'no_location'|'far'|'imprecise'|'remote'|'new_device'|'offline'|'code_time'|'clock_skew'|'no_photo'>,
      *     reason: string|null,
      *     created_by: string|null,
      *     voided: bool,
      *     void_reason: string|null,
      *     voided_by: string|null,
      *     voided_at: string|null,
+     *     photo: bool,
+     *     photo_taken_at: string|null,
+     *     kiosk: string|null,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/asistencia/create-attendance-mark
@@ -116,13 +121,16 @@ final class Attendance
      *     method: 'kiosk_qr'|'kiosk_pin'|'printed_qr'|'remote'|'manual'|'api',
      *     place: string|null,
      *     distance_m: float|int|null,
-     *     flags: list<'no_location'|'far'|'imprecise'|'remote'|'new_device'|'offline'|'code_time'>,
+     *     flags: list<'no_location'|'far'|'imprecise'|'remote'|'new_device'|'offline'|'code_time'|'clock_skew'|'no_photo'>,
      *     reason: string|null,
      *     created_by: string|null,
      *     voided: bool,
      *     void_reason: string|null,
      *     voided_by: string|null,
      *     voided_at: string|null,
+     *     photo: bool,
+     *     photo_taken_at: string|null,
+     *     kiosk: string|null,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/asistencia/void-attendance-mark
@@ -179,7 +187,7 @@ final class Attendance
      *
      * @param array{limit?: int, starting_after?: string, issuer?: string} $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'attendance_shift', name: string, color: 'teal'|'blue'|'violet'|'amber'|'rose'|'slate', segments: list<array<string, mixed>>, break_minutes: int, break_paid: bool, minutes: int, jornada: 'diurna'|'nocturna'|'mixta', overnight: bool, warnings: list<string>, archived: bool}>
+     * @return Collection<array{id: string, livemode: bool, object: 'attendance_shift', name: string, color: 'teal'|'blue'|'violet'|'amber'|'rose'|'slate', segments: list<array<string, mixed>>, break_minutes: int, break_paid: bool, long_shift: bool, minutes: int, jornada: 'diurna'|'nocturna'|'mixta', overnight: bool, warnings: list<string>, archived: bool}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/asistencia/list-attendance-shifts
      */
@@ -205,6 +213,7 @@ final class Attendance
      *     break_minutes?: int,
      *     break_paid?: bool,
      *     color?: 'teal'|'blue'|'violet'|'amber'|'rose'|'slate',
+     *     long_shift?: bool,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
@@ -216,6 +225,7 @@ final class Attendance
      *     segments: list<array{start: string, end: string}>,
      *     break_minutes: int,
      *     break_paid: bool,
+     *     long_shift: bool,
      *     minutes: int,
      *     jornada: 'diurna'|'nocturna'|'mixta',
      *     overnight: bool,
@@ -246,6 +256,7 @@ final class Attendance
      *     break_minutes?: int,
      *     break_paid?: bool,
      *     color?: 'teal'|'blue'|'violet'|'amber'|'rose'|'slate',
+     *     long_shift?: bool,
      *     archived?: bool,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
@@ -258,6 +269,7 @@ final class Attendance
      *     segments: list<array{start: string, end: string}>,
      *     break_minutes: int,
      *     break_paid: bool,
+     *     long_shift: bool,
      *     minutes: int,
      *     jornada: 'diurna'|'nocturna'|'mixta',
      *     overnight: bool,
@@ -356,9 +368,10 @@ final class Attendance
     /**
      * Ver las reglas de asistencia
      *
-     * Como Asistencia › Horario y reglas: la tolerancia, la jornada de la empresa, cómo llegan las
-     * horas extra a la nómina, los días festivos propios y cuánto se aceptan las marcas sin
-     * conexión.
+     * Como Asistencia › Horario y reglas y Reloj checador: la tolerancia, la jornada de la
+     * empresa, cómo llegan las horas extra a la nómina, los días festivos propios, cuánto se
+     * aceptan las marcas sin conexión, cómo se checa (formas, ubicación, foto), si solo funcionan
+     * checadores aprobados y la apariencia del checador.
      *
      * GET /v1/attendance/settings
      *
@@ -376,6 +389,27 @@ final class Attendance
      *     weekly_hours: int|null,
      *     daily_jornada: 'agreed'|'law',
      *     offline_hours: int,
+     *     methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'|'remote'>,
+     *     location_policy: 'off'|'flag'|'block',
+     *     photo_policy: 'off'|'optional'|'required',
+     *     photo_days: int,
+     *     photo_privacy_accepted_at: string|null,
+     *     approved_kiosks_only: bool,
+     *     brand_logo: bool,
+     *     brand_color: 'teal'|'blue'|'violet'|'amber'|'rose'|'slate'|null,
+     *     welcome_message: string|null,
+     *     overtime_tolerance_minutes: int|null,
+     *     early_leave_tolerance_minutes: int|null,
+     *     round_minutes: int,
+     *     round_mode: 'nearest'|'company'|'employee',
+     *     early_arrival_overtime: bool,
+     *     overtime_block_minutes: int,
+     *     lates_per_absence: int|null,
+     *     lates_scope: 'period'|'month',
+     *     pair_hours: int,
+     *     guardia_overtime: bool,
+     *     correction_requests: bool,
+     *     correction_days: int,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/asistencia/get-attendance-settings
@@ -390,7 +424,8 @@ final class Attendance
      * Cambiar las reglas de asistencia
      *
      * Cambia solo lo que manda. Son de toda la empresa: una llave limitada a algunos emisores no
-     * las cambia (issuer_not_allowed). Un horario que la ley no permite: 400 attendance_invalid.
+     * las cambia (issuer_not_allowed). Un horario que la ley no permite, o pedir foto sin aceptar
+     * antes el aviso de privacidad (photo_privacy_ack): 400 attendance_invalid.
      *
      * POST /v1/attendance/settings
      *
@@ -404,6 +439,27 @@ final class Attendance
      *     weekly_hours?: int|null,
      *     daily_jornada?: 'agreed'|'law',
      *     offline_hours?: int,
+     *     methods?: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'|'remote'>,
+     *     location_policy?: 'off'|'flag'|'block',
+     *     photo_policy?: 'off'|'optional'|'required',
+     *     photo_days?: int,
+     *     photo_privacy_ack?: bool,
+     *     approved_kiosks_only?: bool,
+     *     brand_logo?: bool,
+     *     brand_color?: 'teal'|'blue'|'violet'|'amber'|'rose'|'slate'|null,
+     *     welcome_message?: string|null,
+     *     overtime_tolerance_minutes?: int|null,
+     *     early_leave_tolerance_minutes?: int|null,
+     *     round_minutes?: int,
+     *     round_mode?: 'nearest'|'company'|'employee',
+     *     early_arrival_overtime?: bool,
+     *     overtime_block_minutes?: int,
+     *     lates_per_absence?: int|null,
+     *     lates_scope?: 'period'|'month',
+     *     pair_hours?: int,
+     *     guardia_overtime?: bool,
+     *     correction_requests?: bool,
+     *     correction_days?: int,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
@@ -418,6 +474,27 @@ final class Attendance
      *     weekly_hours: int|null,
      *     daily_jornada: 'agreed'|'law',
      *     offline_hours: int,
+     *     methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'|'remote'>,
+     *     location_policy: 'off'|'flag'|'block',
+     *     photo_policy: 'off'|'optional'|'required',
+     *     photo_days: int,
+     *     photo_privacy_accepted_at: string|null,
+     *     approved_kiosks_only: bool,
+     *     brand_logo: bool,
+     *     brand_color: 'teal'|'blue'|'violet'|'amber'|'rose'|'slate'|null,
+     *     welcome_message: string|null,
+     *     overtime_tolerance_minutes: int|null,
+     *     early_leave_tolerance_minutes: int|null,
+     *     round_minutes: int,
+     *     round_mode: 'nearest'|'company'|'employee',
+     *     early_arrival_overtime: bool,
+     *     overtime_block_minutes: int,
+     *     lates_per_absence: int|null,
+     *     lates_scope: 'period'|'month',
+     *     pair_hours: int,
+     *     guardia_overtime: bool,
+     *     correction_requests: bool,
+     *     correction_days: int,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/asistencia/update-attendance-settings
@@ -440,7 +517,7 @@ final class Attendance
      * @param array{timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     object: 'list',
-     *     data: list<array{id: string, livemode: bool, object: 'attendance_site', name: string, branch: string|null, zone: string, latitude: float|int|null, longitude: float|int|null, radius_m: int, ask_location: bool, kiosk_pin: bool, kiosk_url: string|null, archived: bool}>,
+     *     data: list<array{id: string, livemode: bool, object: 'attendance_site', name: string, branch: string|null, zone: string, latitude: float|int|null, longitude: float|int|null, radius_m: int, ask_location: bool, kiosk_pin: bool, methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'|'remote'>|null, location_policy: 'off'|'flag'|'block'|null, photo_policy: 'off'|'optional'|'required'|null, offline_hours: int|null, rules: array<string, mixed>, tolerance_minutes: int|null, overtime_tolerance_minutes: int|null, early_leave_tolerance_minutes: int|null, round_minutes: int|null, round_mode: 'nearest'|'company'|'employee'|null, calculation_rules: array<string, mixed>, kiosk_url: string|null, archived: bool}>,
      *     has_more: bool,
      *     url: string,
      * }
@@ -471,6 +548,15 @@ final class Attendance
      *     radius_m?: int,
      *     ask_location?: bool,
      *     kiosk_pin?: bool,
+     *     methods?: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'|'remote'>|null,
+     *     location_policy?: 'off'|'flag'|'block'|null,
+     *     photo_policy?: 'off'|'optional'|'required'|null,
+     *     offline_hours?: int|null,
+     *     tolerance_minutes?: int|null,
+     *     overtime_tolerance_minutes?: int|null,
+     *     early_leave_tolerance_minutes?: int|null,
+     *     round_minutes?: int|null,
+     *     round_mode?: 'nearest'|'company'|'employee'|null,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
@@ -485,6 +571,17 @@ final class Attendance
      *     radius_m: int,
      *     ask_location: bool,
      *     kiosk_pin: bool,
+     *     methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'|'remote'>|null,
+     *     location_policy: 'off'|'flag'|'block'|null,
+     *     photo_policy: 'off'|'optional'|'required'|null,
+     *     offline_hours: int|null,
+     *     rules: array{methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'|'remote'>, location_policy: 'off'|'flag'|'block', photo_policy: 'off'|'optional'|'required', offline_hours: int},
+     *     tolerance_minutes: int|null,
+     *     overtime_tolerance_minutes: int|null,
+     *     early_leave_tolerance_minutes: int|null,
+     *     round_minutes: int|null,
+     *     round_mode: 'nearest'|'company'|'employee'|null,
+     *     calculation_rules: array{tolerance_minutes: int, overtime_tolerance_minutes: int, early_leave_tolerance_minutes: int, round_minutes: int, round_mode: 'nearest'|'company'|'employee'},
      *     kiosk_url: string|null,
      *     archived: bool,
      * }
@@ -500,7 +597,9 @@ final class Attendance
     /**
      * Actualizar un lugar de asistencia
      *
-     * Cambia solo lo que manda; con archived: true lo archiva y su checador deja de funcionar.
+     * Cambia solo lo que manda; con archived: true lo archiva y su checador deja de funcionar. Sus
+     * reglas (methods, location_policy, photo_policy, offline_hours) son suyas; null vuelve a las
+     * de la empresa.
      *
      * POST /v1/attendance/sites/{id}
      *
@@ -514,6 +613,15 @@ final class Attendance
      *     radius_m?: int,
      *     ask_location?: bool,
      *     kiosk_pin?: bool,
+     *     methods?: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'|'remote'>|null,
+     *     location_policy?: 'off'|'flag'|'block'|null,
+     *     photo_policy?: 'off'|'optional'|'required'|null,
+     *     offline_hours?: int|null,
+     *     tolerance_minutes?: int|null,
+     *     overtime_tolerance_minutes?: int|null,
+     *     early_leave_tolerance_minutes?: int|null,
+     *     round_minutes?: int|null,
+     *     round_mode?: 'nearest'|'company'|'employee'|null,
      *     archived?: bool,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
@@ -529,6 +637,17 @@ final class Attendance
      *     radius_m: int,
      *     ask_location: bool,
      *     kiosk_pin: bool,
+     *     methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'|'remote'>|null,
+     *     location_policy: 'off'|'flag'|'block'|null,
+     *     photo_policy: 'off'|'optional'|'required'|null,
+     *     offline_hours: int|null,
+     *     rules: array{methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'|'remote'>, location_policy: 'off'|'flag'|'block', photo_policy: 'off'|'optional'|'required', offline_hours: int},
+     *     tolerance_minutes: int|null,
+     *     overtime_tolerance_minutes: int|null,
+     *     early_leave_tolerance_minutes: int|null,
+     *     round_minutes: int|null,
+     *     round_mode: 'nearest'|'company'|'employee'|null,
+     *     calculation_rules: array{tolerance_minutes: int, overtime_tolerance_minutes: int, early_leave_tolerance_minutes: int, round_minutes: int, round_mode: 'nearest'|'company'|'employee'},
      *     kiosk_url: string|null,
      *     archived: bool,
      * }
@@ -561,6 +680,9 @@ final class Attendance
      *     rotation: string|null,
      *     rotation_start: string|null,
      *     remote_allowed: bool,
+     *     methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'>|null,
+     *     photo_policy: 'off'|'optional'|'required'|null,
+     *     rules: array{methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'|'remote'>, location_policy: 'off'|'flag'|'block', photo_policy: 'off'|'optional'|'required', offline_hours: int, remote: bool},
      *     has_link: bool,
      * }
      * @throws FiscalistoException
@@ -575,8 +697,9 @@ final class Attendance
     /**
      * Cambiar la asistencia de un empleado
      *
-     * Su lugar, su horario propio (null: el de la empresa), su rol de turnos (desde un día) o home
-     * office; lo que no mande queda igual.
+     * Su lugar, su horario propio (null: el de la empresa), su rol de turnos (desde un día), home
+     * office, sus formas de checar y su foto al checar (null: las de su lugar); lo que no mande
+     * queda igual.
      *
      * POST /v1/attendance/people/{id}
      *
@@ -586,6 +709,8 @@ final class Attendance
      *     schedule?: list<array{start: string, end: string, break_minutes: int, segments?: list<array{start: string, end: string}>, break_paid?: bool}|null>|null,
      *     rotation?: array{id: string, start: string}|null,
      *     remote_allowed?: bool,
+     *     methods?: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'>|null,
+     *     photo_policy?: 'off'|'optional'|'required'|null,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
@@ -598,6 +723,9 @@ final class Attendance
      *     rotation: string|null,
      *     rotation_start: string|null,
      *     remote_allowed: bool,
+     *     methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'>|null,
+     *     photo_policy: 'off'|'optional'|'required'|null,
+     *     rules: array{methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'|'remote'>, location_policy: 'off'|'flag'|'block', photo_policy: 'off'|'optional'|'required', offline_hours: int, remote: bool},
      *     has_link: bool,
      * }
      * @throws FiscalistoException
@@ -607,6 +735,236 @@ final class Attendance
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('POST', '/v1/attendance/people/' . rawurlencode($id), ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Listar los checadores
+     *
+     * Las tabletas de Reloj checador › Checadores (akc_…): las aprobadas, las que esperan
+     * aprobación (con el código que muestran) y las dadas de baja. Todas en una página.
+     *
+     * GET /v1/attendance/kiosks
+     *
+     * @param array{issuer?: string} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'list',
+     *     data: list<array{id: string, livemode: bool, object: 'attendance_kiosk', site: string, place: string|null, name: string|null, status: 'pending'|'approved'|'revoked', code: string|null, user_agent: string|null, requested_at: string, approved_at: string|null, approved_by: string|null, revoked_at: string|null, last_seen_at: string|null}>,
+     *     has_more: bool,
+     *     url: string,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/asistencia/list-attendance-kiosks
+     */
+    public function listKiosks(array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/attendance/kiosks', ['query' => $params], $options);
+    }
+
+    /**
+     * Aprobar un checador
+     *
+     * Aprueba la tableta que muestra code al abrir el checador de un lugar (el código dura 30
+     * minutos), con un nombre. Desde ahí acepta NIP y marcas sin conexión aunque «Solo checadores
+     * aprobados» esté activo.
+     *
+     * POST /v1/attendance/kiosks/approve
+     *
+     * @param array{issuer?: string, code: string, name?: string} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     livemode: bool,
+     *     object: 'attendance_kiosk',
+     *     site: string,
+     *     place: string|null,
+     *     name: string|null,
+     *     status: 'pending'|'approved'|'revoked',
+     *     code: string|null,
+     *     user_agent: string|null,
+     *     requested_at: string,
+     *     approved_at: string|null,
+     *     approved_by: string|null,
+     *     revoked_at: string|null,
+     *     last_seen_at: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/asistencia/approve-attendance-kiosk
+     */
+    public function approveKiosk(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/attendance/kiosks/approve', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Cambiar o dar de baja un checador
+     *
+     * Le cambia el nombre, o con revoked: true lo da de baja (o rechaza uno que espera): deja de
+     * funcionar al momento y hay que aprobarlo de nuevo.
+     *
+     * POST /v1/attendance/kiosks/{id}
+     *
+     * @param string $id
+     * @param array{name?: string, revoked?: true} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     livemode: bool,
+     *     object: 'attendance_kiosk',
+     *     site: string,
+     *     place: string|null,
+     *     name: string|null,
+     *     status: 'pending'|'approved'|'revoked',
+     *     code: string|null,
+     *     user_agent: string|null,
+     *     requested_at: string,
+     *     approved_at: string|null,
+     *     approved_by: string|null,
+     *     revoked_at: string|null,
+     *     last_seen_at: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/asistencia/update-attendance-kiosk
+     */
+    public function updateKiosk(string $id, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/attendance/kiosks/' . rawurlencode($id), ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Listar las marcas rechazadas
+     *
+     * Las marcas que el Reloj checador rechazó por sus reglas (forma de checar no permitida, fuera
+     * del radio, sin ubicación, sin foto, checador no aprobado), de la más nueva a la más vieja.
+     * Por omisión los últimos 30 días.
+     *
+     * GET /v1/attendance/refusals
+     *
+     * @param array{
+     *     limit?: int,
+     *     starting_after?: string,
+     *     issuer?: string,
+     *     from?: string,
+     *     employee?: string,
+     * } $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return Collection<array{id: string, livemode: bool, object: 'attendance_refusal', employee: string|null, name: string|null, at: string, date: string, time: string, site: string|null, place: string|null, kiosk: string|null, method: 'kiosk_qr'|'kiosk_pin'|'printed_qr'|'remote'|'manual'|'api', reason: 'method'|'far'|'no_location'|'photo'|'kiosk', message: string, distance_m: float|int|null, accuracy_m: float|int|null}>
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/asistencia/list-attendance-refusals
+     */
+    public function listRefusals(array $params = [], array $options = []): Collection
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->list('/v1/attendance/refusals', $params, $options);
+    }
+
+    /**
+     * Listar el historial de cambios
+     *
+     * Cada cambio al registro y a sus reglas, del más nuevo al más viejo: marcas agregadas,
+     * cambiadas, quitadas o restauradas, notas de día (vacaciones, incapacidades…), horas extra
+     * autorizadas o rechazadas, correcciones pedidas por el empleado, semanas confirmadas y
+     * cambios de reglas, lugares, turnos y checadores, con quién, cuándo y por qué. Solo se lee:
+     * nadie lo puede cambiar ni borrar.
+     *
+     * GET /v1/attendance/audit
+     *
+     * @param array{
+     *     limit?: int,
+     *     starting_after?: string,
+     *     issuer?: string,
+     *     employee?: string,
+     *     kind?: string,
+     *     from?: string,
+     *     to?: string,
+     *     day_from?: string,
+     *     day_to?: string,
+     * } $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return Collection<array{id: string, livemode: bool, object: 'attendance_change', at: string, employee: string|null, name: string|null, date: string|null, kind: 'marks'|'days'|'overtime'|'requests'|'weeks'|'rules'|'kiosks', entity: 'mark'|'day'|'overtime'|'settings'|'site'|'person'|'kiosk'|'week'|'request'|'shift', action: string, text: string, before: array<string, mixed>|null, after: array<string, mixed>|null, reason: string|null, by: string|null, source: 'app'|'api'|'employee'|'system'}>
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/asistencia/list-attendance-audit
+     */
+    public function listAudit(array $params = [], array $options = []): Collection
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->list('/v1/attendance/audit', $params, $options);
+    }
+
+    /**
+     * Listar las correcciones pedidas
+     *
+     * Las correcciones que los empleados pidieron desde su enlace (una marca que olvidaron o que
+     * hicieron mal, con su motivo), de la más nueva a la más vieja. Por omisión solo las que
+     * esperan respuesta.
+     *
+     * GET /v1/attendance/requests
+     *
+     * @param array{
+     *     limit?: int,
+     *     starting_after?: string,
+     *     issuer?: string,
+     *     status?: string,
+     *     employee?: string,
+     *     'created[gte]'?: string,
+     *     'created[gt]'?: string,
+     *     'created[lte]'?: string,
+     *     'created[lt]'?: string,
+     * } $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return Collection<array{id: string, livemode: bool, object: 'attendance_request', employee: string, name: string|null, date: string, kind: 'in'|'out', at: string, time: string, type: 'forgot'|'wrong'|'elsewhere', mark: string|null, reason: string, status: 'pending'|'approved'|'rejected', created_at: string, resolved_at: string|null, resolved_by: string|null, comment: string|null, result_mark: string|null}>
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/asistencia/list-attendance-requests
+     */
+    public function listRequests(array $params = [], array $options = []): Collection
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->list('/v1/attendance/requests', $params, $options);
+    }
+
+    /**
+     * Aprobar o rechazar una corrección
+     *
+     * Aprobada, se hace la marca que pidió el empleado (o se cambia la que estaba mal, que queda
+     * tachada) con su motivo; rechazada, no se hace nada y el empleado ve comment en su enlace.
+     * Las dos quedan en el historial y le llega un aviso al empleado. Una corrección se resuelve
+     * una sola vez.
+     *
+     * POST /v1/attendance/requests/{id}
+     *
+     * @param string $id
+     * @param array{status: 'approved'|'rejected', comment?: string} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     livemode: bool,
+     *     object: 'attendance_request',
+     *     employee: string,
+     *     name: string|null,
+     *     date: string,
+     *     kind: 'in'|'out',
+     *     at: string,
+     *     time: string,
+     *     type: 'forgot'|'wrong'|'elsewhere',
+     *     mark: string|null,
+     *     reason: string,
+     *     status: 'pending'|'approved'|'rejected',
+     *     created_at: string,
+     *     resolved_at: string|null,
+     *     resolved_by: string|null,
+     *     comment: string|null,
+     *     result_mark: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/asistencia/resolve-attendance-request
+     */
+    public function resolveRequest(string $id, array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/attendance/requests/' . rawurlencode($id), ['body' => $params, 'idempotent' => true], $options);
     }
 
     /**

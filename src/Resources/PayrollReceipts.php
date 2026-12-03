@@ -296,7 +296,9 @@ final class PayrollReceipts
      *
      * El recibo extraordinario como se timbraría (lo que paga, su parte exenta, el ISR con los dos
      * cálculos y el neto), sin timbrar ni usar timbres, con el confirmation_token que lo timbra
-     * tal cual.
+     * tal cual. Con end_date simula el finiquito o la liquidación de un empleado sin baja
+     * registrada (cuánto costaría que se vaya): no lo da de baja, no deja movimiento en el IMSS y
+     * no se puede timbrar.
      *
      * POST /v1/payroll_receipts/extraordinary/preview
      *
@@ -314,12 +316,14 @@ final class PayrollReceipts
      *     vacation_days_owed?: float|int,
      *     send_email?: bool,
      *     metadata?: array<string, mixed>,
+     *     end_date?: string,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     object: 'payroll_receipt_preview',
      *     calculation: 'extraordinary',
      *     confirmation_token: string,
+     *     simulation: bool,
      *     employee: string,
      *     kind: 'aguinaldo'|'ptu'|'finiquito',
      *     period: array{start: string, end: string, payment_date: string},
