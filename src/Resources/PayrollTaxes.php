@@ -35,8 +35,9 @@ final class PayrollTaxes
      *     livemode: bool,
      *     issuer: string,
      *     month: string,
+     *     employees: int,
      *     total: float|int,
-     *     states: list<array{state: string, name: string, employees: int, receipts: int, paid: float|int, excluded: float|int, base: float|int, rate: float|int, tax: float|int, surcharges: list<array<string, mixed>>, total: float|int, option: string|null, options: list<array<string, mixed>>|null, law: string|null}>,
+     *     states: list<array{state: string, name: string, employees: int, receipts: int, paid: float|int, excluded: float|int, base: float|int, rate: float|int, tax: float|int, surcharges: list<array<string, mixed>>, total: float|int, option: string|null, options: list<array<string, mixed>>|null, option_note: string|null, rate_note: string|null, law: string|null}>,
      *     perceptions: list<array{type: string, label: string, amount: float|int, excluded: bool}>,
      *     excluded_perception_types: list<string>,
      * }
