@@ -1108,7 +1108,10 @@ final class Invoices
      * Como «Duplicar» en la app: un borrador nuevo (status draft) con el mismo cliente, conceptos
      * y condiciones de pago que una factura de ingreso timbrada; nunca se timbra solo. Cámbielo
      * con POST /v1/invoices/{id} y timbrelo con POST /v1/invoices/{id}/stamp. Con substitute: true
-     * es «Corregir (sustituir)»: al timbrarlo se cancela la original.
+     * es «Corregir (sustituir)»: al timbrarlo se cancela la original. Una factura timbrada fuera
+     * de Fiscalisto se copia de su XML: su cliente sale de Clientes y, si no está ahí, el borrador
+     * queda sin cliente (customer null) hasta que se lo pone. Agrega el cliente a Clientes solo si
+     * quien creó la llave puede editar Clientes.
      *
      * POST /v1/invoices/{id}/duplicate
      *

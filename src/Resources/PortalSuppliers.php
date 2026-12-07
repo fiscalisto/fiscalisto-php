@@ -31,7 +31,7 @@ final class PortalSuppliers
      * @param array{timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     object: 'list',
-     *     data: list<array{object: 'portal_supplier_requirement', requirement: array<string, mixed>, status: 'missing'|'pending'|'rejected'|'approved'|'expiring'|'expired', value: string|null, file_name: string|null, problem: string|null, issued_on: string|null, expires_on: string|null, note: string|null, submitted_at: string|null, reviewed_at: string|null}>,
+     *     data: list<array{object: 'portal_supplier_requirement', requirement: array<string, mixed>, status: 'missing'|'pending'|'rejected'|'approved'|'expiring'|'expired', value: string|null, file_name: string|null, problem: string|null, issued_on: string|null, expires_on: string|null, note: string|null, submitted_at: string|null, reviewed_at: string|null, revision: string|null}>,
      *     has_more: bool,
      *     url: string,
      * }
@@ -47,18 +47,20 @@ final class PortalSuppliers
     /**
      * Aprobar lo que subió un proveedor
      *
-     * Aprueba lo que subió para ese requisito (srq_…). Pide que quien creó la llave pueda revisar
-     * proveedores (proveedores:revisar). Contesta sus requisitos.
+     * Aprueba lo que subió para ese requisito (srq_…). Con revision (el de lo que revisó) solo se
+     * aprueba ese archivo: si el proveedor subió otro después, contesta 409
+     * supplier_requirement_changed. Pide que quien creó la llave pueda revisar proveedores
+     * (proveedores:revisar). Contesta sus requisitos.
      *
      * POST /v1/portal_suppliers/{id}/requirements/{requirement}/approve
      *
      * @param string $id
      * @param string $requirement
-     * @param array{note?: string|null} $params
+     * @param array{note?: string|null, revision?: string} $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     object: 'list',
-     *     data: list<array{object: 'portal_supplier_requirement', requirement: array<string, mixed>, status: 'missing'|'pending'|'rejected'|'approved'|'expiring'|'expired', value: string|null, file_name: string|null, problem: string|null, issued_on: string|null, expires_on: string|null, note: string|null, submitted_at: string|null, reviewed_at: string|null}>,
+     *     data: list<array{object: 'portal_supplier_requirement', requirement: array<string, mixed>, status: 'missing'|'pending'|'rejected'|'approved'|'expiring'|'expired', value: string|null, file_name: string|null, problem: string|null, issued_on: string|null, expires_on: string|null, note: string|null, submitted_at: string|null, reviewed_at: string|null, revision: string|null}>,
      *     has_more: bool,
      *     url: string,
      * }
@@ -74,18 +76,20 @@ final class PortalSuppliers
     /**
      * Rechazar lo que subió un proveedor
      *
-     * Lo rechaza con su motivo (note): al proveedor le llega por correo para subirlo de nuevo. En
-     * pruebas el correo solo va a la gente de su Cuenta API. Contesta sus requisitos.
+     * Lo rechaza con su motivo (note): al proveedor le llega por correo para subirlo de nuevo. Con
+     * revision solo se rechaza el archivo que revisó (si cambió, 409
+     * supplier_requirement_changed). En pruebas el correo solo va a la gente de su Cuenta API.
+     * Contesta sus requisitos.
      *
      * POST /v1/portal_suppliers/{id}/requirements/{requirement}/reject
      *
      * @param string $id
      * @param string $requirement
-     * @param array{note?: string|null} $params
+     * @param array{note?: string|null, revision?: string} $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     object: 'list',
-     *     data: list<array{object: 'portal_supplier_requirement', requirement: array<string, mixed>, status: 'missing'|'pending'|'rejected'|'approved'|'expiring'|'expired', value: string|null, file_name: string|null, problem: string|null, issued_on: string|null, expires_on: string|null, note: string|null, submitted_at: string|null, reviewed_at: string|null}>,
+     *     data: list<array{object: 'portal_supplier_requirement', requirement: array<string, mixed>, status: 'missing'|'pending'|'rejected'|'approved'|'expiring'|'expired', value: string|null, file_name: string|null, problem: string|null, issued_on: string|null, expires_on: string|null, note: string|null, submitted_at: string|null, reviewed_at: string|null, revision: string|null}>,
      *     has_more: bool,
      *     url: string,
      * }
@@ -158,7 +162,7 @@ final class PortalSuppliers
      *     phone: string|null,
      *     status: 'invited'|'onboarding'|'in_review'|'approved'|'rejected'|'suspended',
      *     repse: bool,
-     *     documents: array{complete: bool, missing: int, pending: int, expired: int, expiring: int},
+     *     documents: array{complete: bool, missing: int, pending: int, expired: int, expiring: int, revision: string|null},
      *     bank_account: array{clabe: string, bank: string|null, holder: string|null, status: 'pending'|'approved'|'rejected', previous_clabe: string|null}|null,
      *     score: array{value: int|null, level: 'excellent'|'good'|'fair'|'poor'|null, parts: list<array<string, mixed>>},
      *     last_seen_at: string|null,
@@ -194,7 +198,7 @@ final class PortalSuppliers
      *     phone: string|null,
      *     status: 'invited'|'onboarding'|'in_review'|'approved'|'rejected'|'suspended',
      *     repse: bool,
-     *     documents: array{complete: bool, missing: int, pending: int, expired: int, expiring: int},
+     *     documents: array{complete: bool, missing: int, pending: int, expired: int, expiring: int, revision: string|null},
      *     bank_account: array{clabe: string, bank: string|null, holder: string|null, status: 'pending'|'approved'|'rejected', previous_clabe: string|null}|null,
      *     score: array{value: int|null, level: 'excellent'|'good'|'fair'|'poor'|null, parts: list<array<string, mixed>>},
      *     last_seen_at: string|null,
@@ -214,14 +218,20 @@ final class PortalSuppliers
      * Aprobar, rechazar o suspender un proveedor
      *
      * Su alta, como en la app: approve la aprueba si ya tiene todos sus documentos (un alta
-     * incompleta solo la aprueba en la app quien configura el portal); reject y suspend piden el
-     * motivo, que el proveedor ve; reactivate lo vuelve a activar. Llega portal_supplier.approved
-     * al aprobarlo.
+     * incompleta solo la aprueba en la app quien configura el portal) y aprueba los que esperan
+     * revisión; con revision (su documents.revision, de lo que revisó) solo si el proveedor no
+     * subió otro archivo después: si lo hizo, contesta 409 supplier_requirement_changed. reject y
+     * suspend piden el motivo, que el proveedor ve; reactivate lo vuelve a activar. Llega
+     * portal_supplier.approved al aprobarlo.
      *
      * POST /v1/portal_suppliers/{id}/decision
      *
      * @param string $id
-     * @param array{decision: 'approve'|'reject'|'suspend'|'reactivate', note?: string|null} $params
+     * @param array{
+     *     decision: 'approve'|'reject'|'suspend'|'reactivate',
+     *     note?: string|null,
+     *     revision?: string,
+     * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     id: string,
@@ -234,7 +244,7 @@ final class PortalSuppliers
      *     phone: string|null,
      *     status: 'invited'|'onboarding'|'in_review'|'approved'|'rejected'|'suspended',
      *     repse: bool,
-     *     documents: array{complete: bool, missing: int, pending: int, expired: int, expiring: int},
+     *     documents: array{complete: bool, missing: int, pending: int, expired: int, expiring: int, revision: string|null},
      *     bank_account: array{clabe: string, bank: string|null, holder: string|null, status: 'pending'|'approved'|'rejected', previous_clabe: string|null}|null,
      *     score: array{value: int|null, level: 'excellent'|'good'|'fair'|'poor'|null, parts: list<array<string, mixed>>},
      *     last_seen_at: string|null,
@@ -273,7 +283,7 @@ final class PortalSuppliers
      *     phone: string|null,
      *     status: 'invited'|'onboarding'|'in_review'|'approved'|'rejected'|'suspended',
      *     repse: bool,
-     *     documents: array{complete: bool, missing: int, pending: int, expired: int, expiring: int},
+     *     documents: array{complete: bool, missing: int, pending: int, expired: int, expiring: int, revision: string|null},
      *     bank_account: array{clabe: string, bank: string|null, holder: string|null, status: 'pending'|'approved'|'rejected', previous_clabe: string|null}|null,
      *     score: array{value: int|null, level: 'excellent'|'good'|'fair'|'poor'|null, parts: list<array<string, mixed>>},
      *     last_seen_at: string|null,

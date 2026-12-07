@@ -441,6 +441,15 @@ abstract class FiscalistoApi extends Core
     public readonly Resources\AnnualReturns $annualReturns;
 
     /** Contabilidad. */
+    public readonly Resources\ResicoAnnualReturns $resicoAnnualReturns;
+
+    /** Contabilidad. */
+    public readonly Resources\NonprofitAnnualReturns $nonprofitAnnualReturns;
+
+    /** Contabilidad. */
+    public readonly Resources\IndividualAnnualReturns $individualAnnualReturns;
+
+    /** Contabilidad. */
     public readonly Resources\DepreciationReconciliations $depreciationReconciliations;
 
     /** Contabilidad. */
@@ -653,6 +662,9 @@ abstract class FiscalistoApi extends Core
         $this->inflationAdjustments = new Resources\InflationAdjustments($this);
         $this->inflationAccounts = new Resources\InflationAccounts($this);
         $this->annualReturns = new Resources\AnnualReturns($this);
+        $this->resicoAnnualReturns = new Resources\ResicoAnnualReturns($this);
+        $this->nonprofitAnnualReturns = new Resources\NonprofitAnnualReturns($this);
+        $this->individualAnnualReturns = new Resources\IndividualAnnualReturns($this);
         $this->depreciationReconciliations = new Resources\DepreciationReconciliations($this);
         $this->bookDepreciationRates = new Resources\BookDepreciationRates($this);
         $this->chartTemplates = new Resources\ChartTemplates($this);
