@@ -97,10 +97,12 @@ final class RetentionBatches
      * Ver un lote de constancias
      *
      * Con cada constancia: timbrada (su ret_… y UUID) o por qué no (error.code y error.message).
+     * Con include_retentions=false devuelve solo los totales, sin el arreglo retentions.
      *
      * GET /v1/retention_batches/{id}
      *
      * @param string $id
+     * @param array{include_retentions?: bool} $params
      * @param array{timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     id: string,
@@ -120,9 +122,9 @@ final class RetentionBatches
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/retenciones/get-retention-batch
      */
-    public function get(string $id, array $options = []): array
+    public function get(string $id, array $params = [], array $options = []): array
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
-        return $this->client->request('GET', '/v1/retention_batches/' . rawurlencode($id), [], $options);
+        return $this->client->request('GET', '/v1/retention_batches/' . rawurlencode($id), ['query' => $params], $options);
     }
 }
