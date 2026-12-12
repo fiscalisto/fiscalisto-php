@@ -74,6 +74,9 @@ abstract class FiscalistoApi extends Core
     /** Retenciones. */
     public readonly Resources\Retentions $retentions;
 
+    /** Retenciones. */
+    public readonly Resources\RetentionBatches $retentionBatches;
+
     /** Nómina. */
     public readonly Resources\Employees $employees;
 
@@ -540,6 +543,7 @@ abstract class FiscalistoApi extends Core
         $this->creditNotes = new Resources\CreditNotes($this);
         $this->advances = new Resources\Advances($this);
         $this->retentions = new Resources\Retentions($this);
+        $this->retentionBatches = new Resources\RetentionBatches($this);
         $this->employees = new Resources\Employees($this);
         $this->employeeNoticeSettings = new Resources\EmployeeNoticeSettings($this);
         $this->vacationRequests = new Resources\VacationRequests($this);

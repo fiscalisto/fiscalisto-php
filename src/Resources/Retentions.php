@@ -24,7 +24,10 @@ final class Retentions
      *
      * Timbra una constancia de retenciones e información de pagos (Retenciones 2.0) con los folios
      * RET1, RET2… del emisor. Una vez por Idempotency-Key; con send_email y email la manda al
-     * receptor al timbrarla.
+     * receptor al timbrarla. En pruebas (fk_test_), cuenta una vez por intento contra el tope
+     * diario (repetir con la misma Idempotency-Key tras un fallo previo o mientras sigue pendiente
+     * no vuelve a contar; tras un rechazo del PAC o SAT inicia un intento nuevo). Si se satura el
+     * ritmo de timbrado del emisor, responde 429 stamp_rate_limit con Retry-After.
      *
      * POST /v1/retentions
      *

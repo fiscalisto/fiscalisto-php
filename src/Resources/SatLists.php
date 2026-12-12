@@ -36,7 +36,7 @@ final class SatLists
      *     listed: bool,
      *     risk: 'high'|'medium'|'none'|'unknown',
      *     verified: bool,
-     *     lists: list<array{list: '69'|'69b'|'69b_bis', source: string, source_name: string, situation: string|null, published_on: string|null, details: array<string, mixed>|null}>,
+     *     lists: list<array{list: '69'|'69b'|'69b_bis'|'49bis', source: string, source_name: string, situation: string|null, published_on: string|null, details: array<string, mixed>|null}>,
      *     lists_updated_at: string|null,
      *     lists_unavailable: list<string>,
      * }
