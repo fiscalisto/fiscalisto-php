@@ -48,7 +48,7 @@ final class StockAdjustments
      *     reason: 'shrinkage'|'theft'|'damage'|'expiration'|'internal_use'|'gift'|'initial'|'surplus'|'count'|'other',
      *     note: string|null,
      *     status: 'applied'|'pending'|'rejected'|'reversed',
-     *     value: float|int,
+     *     value: float|int|null,
      *     lines: list<array{product: string, quantity: float|int, unit_cost: float|int|null, lot: string|null}>,
      *     created_at: string|null,
      * }
@@ -81,7 +81,7 @@ final class StockAdjustments
      *     metadata?: array<string, mixed>,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'stock_adjustment', metadata: array<string, mixed>, issuer: string, warehouse: string, reason: 'shrinkage'|'theft'|'damage'|'expiration'|'internal_use'|'gift'|'initial'|'surplus'|'count'|'other', note: string|null, status: 'applied'|'pending'|'rejected'|'reversed', value: float|int, lines: list<array<string, mixed>>, created_at: string|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'stock_adjustment', metadata: array<string, mixed>, issuer: string, warehouse: string, reason: 'shrinkage'|'theft'|'damage'|'expiration'|'internal_use'|'gift'|'initial'|'surplus'|'count'|'other', note: string|null, status: 'applied'|'pending'|'rejected'|'reversed', value: float|int|null, lines: list<array<string, mixed>>, created_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/inventario/list-stock-adjustments
      */
@@ -110,7 +110,7 @@ final class StockAdjustments
      *     reason: 'shrinkage'|'theft'|'damage'|'expiration'|'internal_use'|'gift'|'initial'|'surplus'|'count'|'other',
      *     note: string|null,
      *     status: 'applied'|'pending'|'rejected'|'reversed',
-     *     value: float|int,
+     *     value: float|int|null,
      *     lines: list<array{product: string, quantity: float|int, unit_cost: float|int|null, lot: string|null}>,
      *     created_at: string|null,
      * }
@@ -146,7 +146,7 @@ final class StockAdjustments
      *     reason: 'shrinkage'|'theft'|'damage'|'expiration'|'internal_use'|'gift'|'initial'|'surplus'|'count'|'other',
      *     note: string|null,
      *     status: 'applied'|'pending'|'rejected'|'reversed',
-     *     value: float|int,
+     *     value: float|int|null,
      *     lines: list<array{product: string, quantity: float|int, unit_cost: float|int|null, lot: string|null}>,
      *     created_at: string|null,
      * }
@@ -180,7 +180,7 @@ final class StockAdjustments
      *     reason: 'shrinkage'|'theft'|'damage'|'expiration'|'internal_use'|'gift'|'initial'|'surplus'|'count'|'other',
      *     note: string|null,
      *     status: 'applied'|'pending'|'rejected'|'reversed',
-     *     value: float|int,
+     *     value: float|int|null,
      *     lines: list<array{product: string, quantity: float|int, unit_cost: float|int|null, lot: string|null}>,
      *     created_at: string|null,
      * }
@@ -213,7 +213,7 @@ final class StockAdjustments
      *     reason: 'shrinkage'|'theft'|'damage'|'expiration'|'internal_use'|'gift'|'initial'|'surplus'|'count'|'other',
      *     note: string|null,
      *     status: 'applied'|'pending'|'rejected'|'reversed',
-     *     value: float|int,
+     *     value: float|int|null,
      *     lines: list<array{product: string, quantity: float|int, unit_cost: float|int|null, lot: string|null}>,
      *     created_at: string|null,
      * }

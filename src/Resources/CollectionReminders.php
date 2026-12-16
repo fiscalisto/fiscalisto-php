@@ -32,7 +32,7 @@ final class CollectionReminders
      * @param array{timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     object: 'list',
-     *     data: list<array{object: 'collection_reminder', issuer: string, livemode: bool, status: 'upcoming'|'not_sent', date: string, customer: array<string, mixed>, message: 'before_due'|'due_today'|'overdue'|'thank_you', emails: list<string>, whatsapp: string|null, amount_due: float|int, due_date: string|null, days_late: int|null, invoice_count: int, invoices: list<array<string, mixed>>, reason: 'off'|'paused'|'no_email'|'no_whatsapp'|'below_minimum'|'recently'|'whatsapp'|'no_mail'|'failed'|null, paused_until: string|null}>,
+     *     data: list<array{object: 'collection_reminder', issuer: string, livemode: bool, status: 'upcoming'|'not_sent', date: string, customer: array<string, mixed>, message: 'before_due'|'due_today'|'overdue'|'thank_you', emails: list<string>, whatsapp: string|null, amount_due: float|int, amounts_by_currency?: array<string, mixed>, missing_fx?: int, due_date: string|null, days_late: int|null, invoice_count: int, invoices: list<array<string, mixed>>, reason: 'off'|'paused'|'no_email'|'no_whatsapp'|'below_minimum'|'missing_fx'|'recently'|'whatsapp'|'no_mail'|'failed'|null, paused_until: string|null}>,
      *     has_more: bool,
      *     url: string,
      * }

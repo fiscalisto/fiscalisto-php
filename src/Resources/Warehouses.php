@@ -173,7 +173,7 @@ final class Warehouses
      * @param string $id
      * @param array{limit?: int, starting_after?: string, include_empty?: bool} $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'stock_level', product: string, warehouse: string, on_hand: float|int, reserved: float|int, available: float|int, value: float|int, average_cost: float|int|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'stock_level', product: string, warehouse: string, on_hand: float|int, reserved: float|int, available: float|int, value: float|int|null, average_cost: float|int|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/inventario/list-warehouse-stock
      */

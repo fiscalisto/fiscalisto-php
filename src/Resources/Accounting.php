@@ -772,7 +772,7 @@ final class Accounting
      *     livemode: bool,
      *     issuer: string,
      *     year: int,
-     *     quarters: list<array{quarter: int, due_month: string, customers: list<array<string, mixed>>, total: float|int}>,
+     *     quarters: list<array{quarter: int, due_month: string, customers: list<array<string, mixed>>, total: float|int, missing_fx: int}>,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/contabilidad/get-ieps-customers

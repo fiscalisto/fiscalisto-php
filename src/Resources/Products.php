@@ -324,7 +324,7 @@ final class Products
      * @param array{timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     object: 'list',
-     *     data: list<array{id: string, livemode: bool, object: 'stock_level', product: string, warehouse: string, on_hand: float|int, reserved: float|int, available: float|int, value: float|int, average_cost: float|int|null}>,
+     *     data: list<array{id: string, livemode: bool, object: 'stock_level', product: string, warehouse: string, on_hand: float|int, reserved: float|int, available: float|int, value: float|int|null, average_cost: float|int|null}>,
      *     has_more: bool,
      *     url: string,
      * }

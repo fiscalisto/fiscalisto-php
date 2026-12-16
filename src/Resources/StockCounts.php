@@ -138,7 +138,7 @@ final class StockCounts
      *     show?: 'pending'|'counted'|'differences',
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'stock_count_line', count: string, product: string, lot: string|null, expected: float|int, counted: float|int|null, difference: float|int|null, counted_at: string|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'stock_count_line', count: string, product: string, lot: string|null, expected: float|int|null, counted: float|int|null, difference: float|int|null, counted_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/inventario/list-stock-count-lines
      */
@@ -167,7 +167,7 @@ final class StockCounts
      *     count: string,
      *     product: string,
      *     lot: string|null,
-     *     expected: float|int,
+     *     expected: float|int|null,
      *     counted: float|int|null,
      *     difference: float|int|null,
      *     counted_at: string|null,
