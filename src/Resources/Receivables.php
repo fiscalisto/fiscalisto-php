@@ -22,9 +22,8 @@ final class Receivables
     /**
      * Ver lo que le deben
      *
-     * Lo que debe cada cliente, por moneda, de sus facturas abiertas (PPD con saldo y PUE por
-     * cobrar), ordenado por RFC. Las facturas de cada uno: GET
-     * /v1/invoices?customer=RFC&payment_status=open.
+     * Lo que debe cada cliente por moneda de sus facturas abiertas (PPD con saldo y PUE por
+     * cobrar). Se ordena por RFC, nombre para XAXX010101000 y XEXX010101000, y moneda.
      *
      * GET /v1/receivables
      *

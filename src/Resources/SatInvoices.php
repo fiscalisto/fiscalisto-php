@@ -41,6 +41,10 @@ final class SatInvoices
      *     cost_center?: string,
      *     tag?: string,
      *     cash_confirmation?: 'pending'|'confirmed',
+     *     'cash_confirmed_at[gte]'?: string,
+     *     'cash_confirmed_at[gt]'?: string,
+     *     'cash_confirmed_at[lte]'?: string,
+     *     'cash_confirmed_at[lt]'?: string,
      *     date_gte?: string,
      *     date_lte?: string,
      * } $params

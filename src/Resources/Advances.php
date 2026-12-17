@@ -89,7 +89,7 @@ final class Advances
      *     warnings?: list<string>,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
-     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/anticipos/create-advance
@@ -112,7 +112,7 @@ final class Advances
      * @param array{timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     object: 'list',
-     *     data: list<array{object: 'advance', uuid: string, date: string, series: string|null, folio: string|null, customer: array<string, mixed>, amount: float|int, total: float|int, iva: string, currency: string}>,
+     *     data: list<array{object: 'advance', uuid: string, date: string, series: string|null, folio: string|null, customer: array<string, mixed>, amount: float|int, total: float|int, remaining: float|int, iva: string, currency: string, exchange_rate: float|int|null}>,
      *     has_more: bool,
      *     url: string,
      * }
@@ -137,6 +137,8 @@ final class Advances
      * @param string $id
      * @param array{
      *     method?: 'egreso'|'remanente',
+     *     amount?: float|int,
+     *     conversion_rate?: float|int,
      *     remainder?: array{paid_now: bool, payment_form?: string},
      *     issuer?: string,
      *     branch?: string,
@@ -231,7 +233,7 @@ final class Advances
      *     warnings?: list<string>,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
-     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/anticipos/apply-advance

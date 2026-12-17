@@ -680,6 +680,7 @@ final class Attendance
      *     rotation: string|null,
      *     rotation_start: string|null,
      *     remote_allowed: bool,
+     *     exempt: bool,
      *     methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'>|null,
      *     photo_policy: 'off'|'optional'|'required'|null,
      *     rules: array{methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'|'remote'>, location_policy: 'off'|'flag'|'block', photo_policy: 'off'|'optional'|'required', offline_hours: int, remote: bool},
@@ -709,6 +710,7 @@ final class Attendance
      *     schedule?: list<array{start: string, end: string, break_minutes: int, segments?: list<array{start: string, end: string}>, break_paid?: bool}|null>|null,
      *     rotation?: array{id: string, start: string}|null,
      *     remote_allowed?: bool,
+     *     exempt?: bool,
      *     methods?: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'>|null,
      *     photo_policy?: 'off'|'optional'|'required'|null,
      * } $params
@@ -723,6 +725,7 @@ final class Attendance
      *     rotation: string|null,
      *     rotation_start: string|null,
      *     remote_allowed: bool,
+     *     exempt: bool,
      *     methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'>|null,
      *     photo_policy: 'off'|'optional'|'required'|null,
      *     rules: array{methods: list<'kiosk_qr'|'printed_qr'|'kiosk_pin'|'remote'>, location_policy: 'off'|'flag'|'block', photo_policy: 'off'|'optional'|'required', offline_hours: int, remote: bool},

@@ -78,7 +78,8 @@ final class StoreConnections
     /**
      * Listar tiendas
      *
-     * Las más recientes primero, también las desconectadas.
+     * Las más recientes primero, también las desconectadas. Para continuar, mande en
+     * starting_after el id de la última tienda de la página anterior.
      *
      * GET /v1/store_connections
      *

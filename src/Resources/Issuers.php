@@ -308,6 +308,7 @@ final class Issuers
      *     pdf_style: 'clasico'|'moderno'|'compacto'|'minimalista'|null,
      *     pdf_color: string|null,
      *     pdf_payment_note: bool,
+     *     pdf_show_address: bool,
      *     logo_url: string|null,
      * }
      * @throws FiscalistoException
@@ -335,6 +336,7 @@ final class Issuers
      *     pdf_style?: 'clasico'|'moderno'|'compacto'|'minimalista'|null,
      *     pdf_color?: string|null,
      *     pdf_payment_note?: bool,
+     *     pdf_show_address?: bool,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
@@ -345,6 +347,7 @@ final class Issuers
      *     pdf_style: 'clasico'|'moderno'|'compacto'|'minimalista'|null,
      *     pdf_color: string|null,
      *     pdf_payment_note: bool,
+     *     pdf_show_address: bool,
      *     logo_url: string|null,
      * }
      * @throws FiscalistoException
@@ -375,6 +378,7 @@ final class Issuers
      *     pdf_style: 'clasico'|'moderno'|'compacto'|'minimalista'|null,
      *     pdf_color: string|null,
      *     pdf_payment_note: bool,
+     *     pdf_show_address: bool,
      *     logo_url: string|null,
      * }
      * @throws FiscalistoException
@@ -403,6 +407,7 @@ final class Issuers
      *     pdf_style: 'clasico'|'moderno'|'compacto'|'minimalista'|null,
      *     pdf_color: string|null,
      *     pdf_payment_note: bool,
+     *     pdf_show_address: bool,
      *     logo_url: string|null,
      * }
      * @throws FiscalistoException
