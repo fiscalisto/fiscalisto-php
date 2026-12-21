@@ -39,6 +39,7 @@ final class IdseSubmissions
      *     guide?: string,
      *     guides?: array<string, mixed>,
      *     employer_registration?: string,
+     *     allow_late?: bool,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
@@ -128,7 +129,8 @@ final class IdseSubmissions
      *
      * Marca como no llegado al IMSS un envío en estado unconfirmed (o atascado más de 3 días sin
      * procesarse) y devuelve sus movimientos a pendientes para poder corregirlos o enviarlos otra
-     * vez.
+     * vez. Un envío que ya está en failed responde 200 con released_movements 0: sus movimientos
+     * volvieron a pendientes al cerrarse.
      *
      * POST /v1/idse_submissions/{id}/release
      *

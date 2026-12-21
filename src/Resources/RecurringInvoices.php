@@ -303,6 +303,7 @@ final class RecurringInvoices
      *     metadata: array<string, mixed>,
      *     draft?: array{updated_at: string|null, awaiting_approval: bool, stamping: bool, scheduled_at: string|null, send_email: bool, email_cc: string|null},
      *     warnings?: list<string>,
+     *     email_pending?: true,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
      *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
