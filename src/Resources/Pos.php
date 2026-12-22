@@ -84,7 +84,9 @@ final class Pos
      * cobra como la persona que la creó: necesita su permiso de Punto de venta y su RFC, y si esa
      * persona es un cajero (Configurar caja › Cajeros y PIN), solo en sus cajas; una caja con PIN
      * de cajero obligatorio solo la abre uno de sus cajeros. Su corte muestra quién lo abrió,
-     * marcado «vía API».
+     * marcado «vía API». En una empresa, un turno nuevo sigue su plan: sin un plan de pago, o si
+     * la sucursal pasa de las que cubre su Punto de venta, responde `403` `feature_not_in_plan`.
+     * Un turno ya abierto siempre se termina.
      *
      * POST /v1/pos/sessions
      *

@@ -27,7 +27,9 @@ final class SatDownloads
      * terminar llega sat_download.completed (o sat_download.failed) y las facturas quedan en GET
      * /v1/sat_invoices. En producción necesita la e.firma guardada del emisor; en pruebas no se le
      * pregunta al SAT: la descarga trae facturas de ejemplo al instante. En producción usa 1
-     * timbre por cada 100 CFDI que trae (al menos 1).
+     * timbre por cada 100 CFDI que trae (al menos 1). Si el SAT rechaza la solicitud inicial, se
+     * devuelven el timbre y la descarga del límite diario. Si la acepta, conserva el cargo aunque
+     * falle al prepararla.
      *
      * POST /v1/sat_downloads
      *
