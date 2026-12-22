@@ -173,7 +173,7 @@ final class PurchaseProjects
     /**
      * Borrar un proyecto de compras
      *
-     * Como «Borrar proyecto»: sus órdenes se quedan como están, sin él.
+     * Como «Eliminar proyecto»: sus órdenes se quedan como están, sin él.
      *
      * DELETE /v1/purchase_projects/{id}
      *

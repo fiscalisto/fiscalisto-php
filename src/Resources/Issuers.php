@@ -795,7 +795,7 @@ final class Issuers
      *     livemode: bool,
      *     issuer: string,
      *     default_series: array{income: string|null, credit_note: string|null, payment: string|null, payroll: string|null},
-     *     series: list<array{series: string, type: 'income'|'credit_note'|'payment'|'payroll'|null, next_folio: int, highest_issued: int|null}>,
+     *     series: list<array{series: string, type: 'income'|'credit_note'|'payment'|'payroll'|null, random_folios: bool, next_folio: int|null, highest_issued: int|null}>,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/emisores/get-invoice-numbering
@@ -810,8 +810,9 @@ final class Issuers
      * Cambiar una serie y su folio
      *
      * El siguiente folio de una serie (mayor que el último emitido en ella; una serie nueva
-     * empieza ahí), el tipo de CFDI para el que es y si es la predeterminada de un tipo. Un valor
-     * que no se puede contesta 400 numbering_invalid con el motivo.
+     * empieza ahí) o si toma folios al azar, el tipo de CFDI para el que es y si es la
+     * predeterminada de un tipo. Un valor que no se puede contesta 400 numbering_invalid con el
+     * motivo.
      *
      * POST /v1/issuers/{id}/numbering
      *
@@ -819,6 +820,7 @@ final class Issuers
      * @param array{
      *     series: string,
      *     next_folio?: int,
+     *     random_folios?: bool,
      *     type?: 'income'|'credit_note'|'payment'|'payroll'|null,
      *     default_for?: 'income'|'credit_note'|'payment'|'payroll',
      * } $params
@@ -828,7 +830,7 @@ final class Issuers
      *     livemode: bool,
      *     issuer: string,
      *     default_series: array{income: string|null, credit_note: string|null, payment: string|null, payroll: string|null},
-     *     series: list<array{series: string, type: 'income'|'credit_note'|'payment'|'payroll'|null, next_folio: int, highest_issued: int|null}>,
+     *     series: list<array{series: string, type: 'income'|'credit_note'|'payment'|'payroll'|null, random_folios: bool, next_folio: int|null, highest_issued: int|null}>,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/emisores/update-invoice-numbering
