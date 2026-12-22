@@ -91,6 +91,7 @@ final class Retentions
      *     created_at: string|null,
      *     metadata: array<string, mixed>,
      *     warnings?: list<string>,
+     *     email_pending?: true,
      *     email_error?: string,
      *     replaced?: array{uuid: string, canceled: bool, error: string|null},
      * }
@@ -124,7 +125,7 @@ final class Retentions
      *     metadata?: array<string, mixed>,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'retention', issuer: string, status: 'processing'|'valid'|'rejected'|'canceled', uuid: string|null, folio: int|null, internal_folio: string|null, date: string|null, code: string, description: string|null, recipient: array<string, mixed>, period: array<string, mixed>, totals: array<string, mixed>, taxes: list<array<string, mixed>>, dividends?: array<string, mixed>, interest?: array<string, mixed>, foreign_payment?: array<string, mixed>, distributable_remainder?: array<string, mixed>, trust_lease?: array<string, mixed>, share_sale?: array<string, mixed>, prize?: array<string, mixed>, trust?: array<string, mixed>, retirement_plan?: array<string, mixed>, mortgage_interest?: array<string, mixed>, financial_derivatives?: array<string, mixed>, platform?: array<string, mixed>, cancellation: array<string, mixed>|null, email: array<string, mixed>|null, error: array<string, mixed>|null, created_at: string|null, metadata: array<string, mixed>, warnings?: list<string>, email_error?: string, replaced?: array<string, mixed>}>
+     * @return Collection<array{id: string, livemode: bool, object: 'retention', issuer: string, status: 'processing'|'valid'|'rejected'|'canceled', uuid: string|null, folio: int|null, internal_folio: string|null, date: string|null, code: string, description: string|null, recipient: array<string, mixed>, period: array<string, mixed>, totals: array<string, mixed>, taxes: list<array<string, mixed>>, dividends?: array<string, mixed>, interest?: array<string, mixed>, foreign_payment?: array<string, mixed>, distributable_remainder?: array<string, mixed>, trust_lease?: array<string, mixed>, share_sale?: array<string, mixed>, prize?: array<string, mixed>, trust?: array<string, mixed>, retirement_plan?: array<string, mixed>, mortgage_interest?: array<string, mixed>, financial_derivatives?: array<string, mixed>, platform?: array<string, mixed>, cancellation: array<string, mixed>|null, email: array<string, mixed>|null, error: array<string, mixed>|null, created_at: string|null, metadata: array<string, mixed>, warnings?: list<string>, email_pending?: true, email_error?: string, replaced?: array<string, mixed>}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/retenciones/list-retentions
      */
@@ -179,6 +180,7 @@ final class Retentions
      *     created_at: string|null,
      *     metadata: array<string, mixed>,
      *     warnings?: list<string>,
+     *     email_pending?: true,
      *     email_error?: string,
      *     replaced?: array{uuid: string, canceled: bool, error: string|null},
      * }
@@ -276,6 +278,7 @@ final class Retentions
      *     created_at: string|null,
      *     metadata: array<string, mixed>,
      *     warnings?: list<string>,
+     *     email_pending?: true,
      *     email_error?: string,
      *     replaced?: array{uuid: string, canceled: bool, error: string|null},
      * }
@@ -332,6 +335,7 @@ final class Retentions
      *     created_at: string|null,
      *     metadata: array<string, mixed>,
      *     warnings?: list<string>,
+     *     email_pending?: true,
      *     email_error?: string,
      *     replaced?: array{uuid: string, canceled: bool, error: string|null},
      * }
