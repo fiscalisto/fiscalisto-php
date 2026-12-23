@@ -82,8 +82,8 @@ final class Pos
      *
      * Abre el turno de una caja con su fondo inicial, como «Abrir caja» en el punto de venta. La
      * llave cobra como la persona que la creó: necesita su permiso de Punto de venta y su RFC, y
-     * si esa persona es un cajero (Configurar caja › Cajeros y PIN), solo en sus cajas; una caja
-     * con PIN de cajero obligatorio solo la abre uno de sus cajeros. Su corte muestra quién lo
+     * si esa persona es un cajero (Configurar caja › Corte y cajeros), solo en sus cajas; una caja
+     * con NIP de cajero obligatorio solo la abre uno de sus cajeros. Su corte muestra quién lo
      * abrió, marcado «vía API». En una empresa, un turno nuevo sigue su plan: sin un plan de pago,
      * o si la sucursal pasa de las que cubre su Punto de venta, responde `403`
      * `feature_not_in_plan`. Un turno ya abierto siempre se termina.
@@ -161,7 +161,7 @@ final class Pos
      * Cobra una venta en un turno abierto, como en la caja: los precios, promociones, impuestos y
      * descuentos los calcula Fiscalisto con las reglas de la caja, descuenta existencias del
      * almacén del turno y crea su ticket, que el cliente factura en el portal de autofactura o
-     * entra en la factura global. Un descuento o precio que la caja pide autorizar con PIN de
+     * entra en la factura global. Un descuento o precio que la caja pide autorizar con NIP de
      * supervisor solo lo da una llave de un administrador.
      *
      * POST /v1/pos/sessions/{id}/sales

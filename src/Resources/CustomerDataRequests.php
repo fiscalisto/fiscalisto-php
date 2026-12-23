@@ -22,7 +22,7 @@ final class CustomerDataRequests
     /**
      * Pedirle sus datos fiscales a un cliente
      *
-     * Una liga (url) que usted le manda a su cliente: la abre en fiscalisto.com y da su RFC,
+     * Un enlace (url) que usted le manda a su cliente: lo abre en fiscalisto.com y da su RFC,
      * nombre, régimen, código postal y uso, escritos o leídos de su constancia, revisados antes de
      * aceptarlos. Al mandarlos llega customer_data_request.completed. Un cliente nuevo queda en el
      * catálogo del emisor; si ya existía con otros datos, los nuevos vienen en submission para que
@@ -64,7 +64,7 @@ final class CustomerDataRequests
     /**
      * Listar solicitudes de datos
      *
-     * Las ligas para pedir datos fiscales, las más recientes primero, con su estado.
+     * Los enlaces para pedir datos fiscales, los más recientes primero, con su estado.
      *
      * GET /v1/customer_data_requests
      *
@@ -92,7 +92,7 @@ final class CustomerDataRequests
     /**
      * Ver una solicitud de datos
      *
-     * Una solicitud de datos: su liga y, si el cliente ya contestó, sus datos fiscales y el
+     * Una solicitud de datos: su enlace y, si el cliente ya contestó, sus datos fiscales y el
      * cliente que se guardó.
      *
      * GET /v1/customer_data_requests/{id}
@@ -125,7 +125,7 @@ final class CustomerDataRequests
     /**
      * Cancelar una solicitud de datos
      *
-     * La liga deja de funcionar. Una que el cliente ya contestó no se cancela.
+     * El enlace deja de funcionar. Uno que el cliente ya contestó no se cancela.
      *
      * DELETE /v1/customer_data_requests/{id}
      *

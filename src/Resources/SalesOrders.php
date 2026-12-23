@@ -558,7 +558,7 @@ final class SalesOrders
     /**
      * Mandar un pedido
      *
-     * Por correo, con su PDF y la liga donde su cliente lo confirma (llega
+     * Por correo, con su PDF y el enlace donde su cliente lo confirma (llega
      * sales_order.customer_confirmed), firma cada entrega y abre sus facturas. Con send_email:
      * false solo contesta url. En borrador, 400 sales_order_draft.
      *

@@ -24,10 +24,10 @@ final class PurchaseReceipts
      *
      * La foto o el PDF de un ticket que el emisor pagó sin factura, en base64, con los datos que
      * usted tenga: la tienda, su RFC, la fecha, el total, la forma de pago, el folio, los datos
-     * que pide su portal y la liga de facturación. Si qr_text es la liga de una tienda que factura
-     * con Fiscalisto, el folio y el total se llenan solos. El mismo archivo dos veces devuelve el
-     * ticket que ya estaba. Si llega una factura de esa tienda por el mismo total con las
-     * descargas del SAT, el ticket queda invoiced solo.
+     * que pide su portal y el enlace de facturación. Si qr_text es el enlace de una tienda que
+     * factura con Fiscalisto, el folio y el total se llenan solos. El mismo archivo dos veces
+     * devuelve el ticket que ya estaba. Si llega una factura de esa tienda por el mismo total con
+     * las descargas del SAT, el ticket queda invoiced solo.
      *
      * POST /v1/purchase_receipts
      *

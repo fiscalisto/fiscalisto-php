@@ -163,7 +163,7 @@ final class Quotes
      *
      * Solo lo que mande cambia. Un borrador cambia ahí mismo; una que ya se envió (también si
      * venció, se rechazó o se retiró) se vuelve una versión nueva en borrador (mismo número,
-     * version + 1) que el cliente ve al mandarla; mientras, su liga muestra la anterior. Una
+     * version + 1) que el cliente ve al mandarla; mientras, su enlace muestra la anterior. Una
      * aceptada o facturada ya no cambia.
      *
      * POST /v1/quotes/{id}
@@ -245,7 +245,7 @@ final class Quotes
     /**
      * Mandar una cotización
      *
-     * La manda por correo con su PDF y la liga donde el cliente la ve, la acepta, pide cambios o
+     * La manda por correo con su PDF y el enlace donde el cliente la ve, la acepta, pide cambios o
      * la rechaza. Con send_email: false solo se marca enviada y contesta url, para que usted la
      * mande por WhatsApp o su propio correo.
      *
@@ -347,7 +347,7 @@ final class Quotes
     /**
      * Retirar una cotización
      *
-     * Usted ya no la ofrece: su liga dice que se retiró y el cliente ya no la puede aceptar
+     * Usted ya no la ofrece: su enlace dice que se retiró y el cliente ya no la puede aceptar
      * (status withdrawn, decided_by user). Llega quote.withdrawn. Para ofrecerla de nuevo,
      * cámbiela con POST /v1/quotes/{id} (una versión nueva) y mándela. Una que nunca se envió se
      * borra: 400 quote_not_sent.
