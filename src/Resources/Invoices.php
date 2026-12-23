@@ -125,7 +125,7 @@ final class Invoices
      *     email_pending?: true,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
-     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int, status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, method: 'egreso'|'remanente', additional_advances?: list<array<string, mixed>>},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/facturas/create-invoice
@@ -257,6 +257,7 @@ final class Invoices
      *     total: float|int,
      *     warnings: list<array{code: string, message: string}>,
      *     unsigned_xml: string,
+     *     advance_application?: array{advance: string|null, advance_uuid: string, applied: array<string, mixed>, applied_in_invoice: array<string, mixed>, remaining: float|int, method: 'egreso'|'remanente', amount_due: float|int, additional_advances?: list<array<string, mixed>>},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/facturas/preview-invoice
@@ -361,7 +362,7 @@ final class Invoices
      *     email_pending?: true,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
-     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int, status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, method: 'egreso'|'remanente', additional_advances?: list<array<string, mixed>>},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/facturas/get-invoice
@@ -481,7 +482,7 @@ final class Invoices
      *     email_pending?: true,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
-     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int, status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, method: 'egreso'|'remanente', additional_advances?: list<array<string, mixed>>},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/facturas/update-invoice
@@ -574,7 +575,7 @@ final class Invoices
      *     email_pending?: true,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
-     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int, status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, method: 'egreso'|'remanente', additional_advances?: list<array<string, mixed>>},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/facturas/stamp-invoice
@@ -708,7 +709,7 @@ final class Invoices
      *     email_pending?: true,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
-     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int, status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, method: 'egreso'|'remanente', additional_advances?: list<array<string, mixed>>},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/facturas/send-invoice
@@ -784,7 +785,7 @@ final class Invoices
      *     email_pending?: true,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
-     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int, status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, method: 'egreso'|'remanente', additional_advances?: list<array<string, mixed>>},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/facturas/cancel-invoice
@@ -899,7 +900,7 @@ final class Invoices
      *     email_pending?: true,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
-     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int, status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, method: 'egreso'|'remanente', additional_advances?: list<array<string, mixed>>},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/facturas/substitute-invoice
@@ -970,7 +971,7 @@ final class Invoices
      *     email_pending?: true,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
-     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int, status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, method: 'egreso'|'remanente', additional_advances?: list<array<string, mixed>>},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/mark-invoice-paid
@@ -1040,7 +1041,7 @@ final class Invoices
      *     email_pending?: true,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
-     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int, status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, method: 'egreso'|'remanente', additional_advances?: list<array<string, mixed>>},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/mark-invoice-unpaid
@@ -1176,7 +1177,7 @@ final class Invoices
      *     email_pending?: true,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
-     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int, status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, method: 'egreso'|'remanente', additional_advances?: list<array<string, mixed>>},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/facturas/duplicate-invoice
@@ -1246,7 +1247,7 @@ final class Invoices
      *     email_pending?: true,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
-     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int, status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, method: 'egreso'|'remanente', additional_advances?: list<array<string, mixed>>},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/facturas/retry-queued-invoice
@@ -1316,7 +1317,7 @@ final class Invoices
      *     email_pending?: true,
      *     email_error?: string,
      *     substitutes?: array{invoice: string, canceled: bool, cancel_error?: string, cancellation: array<string, mixed>|null},
-     *     advance_application?: array{advance: string|null, advance_uuid: string, method: 'egreso'|'remanente', status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int},
+     *     advance_application?: array{advance: string|null, advance_uuid: string, applied?: array<string, mixed>, applied_in_invoice?: array<string, mixed>, remaining?: float|int, status: 'done'|'credit_note_pending', credit_note: string|null, credit_note_error?: string, method: 'egreso'|'remanente', additional_advances?: list<array<string, mixed>>},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/facturas/discard-queued-invoice

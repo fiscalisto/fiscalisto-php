@@ -357,6 +357,9 @@ abstract class FiscalistoApi extends Core
     public readonly Resources\SatDownloads $satDownloads;
 
     /** Descargas del SAT. */
+    public readonly Resources\InvoiceUploads $invoiceUploads;
+
+    /** Descargas del SAT. */
     public readonly Resources\SatInvoices $satInvoices;
 
     /** Descargas del SAT. */
@@ -503,6 +506,9 @@ abstract class FiscalistoApi extends Core
     /** Cotizaciones. */
     public readonly Resources\Quotes $quotes;
 
+    /** CRM. */
+    public readonly Resources\Crm $crm;
+
     /** Pedidos. */
     public readonly Resources\SalesOrders $salesOrders;
 
@@ -637,6 +643,7 @@ abstract class FiscalistoApi extends Core
         $this->approvalPolicy = new Resources\ApprovalPolicy($this);
         $this->exports = new Resources\Exports($this);
         $this->satDownloads = new Resources\SatDownloads($this);
+        $this->invoiceUploads = new Resources\InvoiceUploads($this);
         $this->satInvoices = new Resources\SatInvoices($this);
         $this->satRetentions = new Resources\SatRetentions($this);
         $this->stampQueue = new Resources\StampQueue($this);
@@ -686,6 +693,7 @@ abstract class FiscalistoApi extends Core
         $this->inpcAdjustments = new Resources\InpcAdjustments($this);
         $this->pendingItems = new Resources\PendingItems($this);
         $this->quotes = new Resources\Quotes($this);
+        $this->crm = new Resources\Crm($this);
         $this->salesOrders = new Resources\SalesOrders($this);
         $this->apiKeys = new Resources\ApiKeys($this);
         $this->webhookEndpoints = new Resources\WebhookEndpoints($this);
