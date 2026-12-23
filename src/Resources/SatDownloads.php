@@ -29,7 +29,9 @@ final class SatDownloads
      * pregunta al SAT: la descarga trae facturas de ejemplo al instante. En producción usa 1
      * timbre por cada 100 CFDI que trae (al menos 1). Si el SAT rechaza la solicitud inicial, se
      * devuelven el timbre y la descarga del límite diario. Si la acepta, conserva el cargo aunque
-     * falle al prepararla.
+     * falle al prepararla, salvo que no quepa completa en su espacio para CFDI o pase del máximo
+     * del SAT (200,000 por solicitud): entonces no se descarga nada, se devuelven los timbres y
+     * error_code dice por qué.
      *
      * POST /v1/sat_downloads
      *
@@ -58,6 +60,7 @@ final class SatDownloads
      *     new_invoices: int|null,
      *     error: string|null,
      *     error_cause: 'sat_unavailable'|'sat_refused'|'account'|'internal'|null,
+     *     error_code: 'cfdi_limit_reached'|'issuer_storage_full'|'too_many_cfdis'|'insufficient_balance'|null,
      *     created_at: string|null,
      *     completed_at: string|null,
      * }
@@ -87,7 +90,7 @@ final class SatDownloads
      *     'created[lt]'?: string,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'sat_download', issuer: string, direction: 'received'|'issued', from: string|null, to: string|null, type: 'I'|'E'|'P'|'T'|'N'|null, counterparty_tax_id: string|null, uuid: string|null, status: 'processing'|'completed'|'failed', new_invoices: int|null, error: string|null, error_cause: 'sat_unavailable'|'sat_refused'|'account'|'internal'|null, created_at: string|null, completed_at: string|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'sat_download', issuer: string, direction: 'received'|'issued', from: string|null, to: string|null, type: 'I'|'E'|'P'|'T'|'N'|null, counterparty_tax_id: string|null, uuid: string|null, status: 'processing'|'completed'|'failed', new_invoices: int|null, error: string|null, error_cause: 'sat_unavailable'|'sat_refused'|'account'|'internal'|null, error_code: 'cfdi_limit_reached'|'issuer_storage_full'|'too_many_cfdis'|'insufficient_balance'|null, created_at: string|null, completed_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/descargas-del-sat/list-sat-downloads
      */
@@ -122,6 +125,7 @@ final class SatDownloads
      *     new_invoices: int|null,
      *     error: string|null,
      *     error_cause: 'sat_unavailable'|'sat_refused'|'account'|'internal'|null,
+     *     error_code: 'cfdi_limit_reached'|'issuer_storage_full'|'too_many_cfdis'|'insufficient_balance'|null,
      *     created_at: string|null,
      *     completed_at: string|null,
      * }

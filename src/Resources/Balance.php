@@ -35,6 +35,7 @@ final class Balance
      *     auto_recharge: array{timbres: int, at: int, max_per_month: int}|null,
      *     use_plan_timbres: bool,
      *     plan_timbres: array{plan: string, remaining: int, included: int, resets_on: string}|null,
+     *     cfdi_storage: array{stored: int, limit: int, blocks: int, renews_on: string|null, renewal_blocks: int, renewal_total: float|int, payment_due: string|null, auto_grow_max_blocks: int}|null,
      *     packs: list<array{type: 'welcome'|'purchase'|'referral', timbres: int, remaining: int, purchased_at: string|null, expires_at: string|null}>,
      * }
      * @throws FiscalistoException

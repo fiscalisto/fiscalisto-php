@@ -360,6 +360,68 @@ final class Issuers
     }
 
     /**
+     * Ver las cuentas bancarias
+     *
+     * Dónde le pagan al emisor por transferencia: el banco, la CLABE, el beneficiario y la
+     * referencia que salen en el PDF y en la página de sus facturas. Es lo mismo que Ajustes ›
+     * Cuentas bancarias en la app.
+     *
+     * GET /v1/issuers/{id}/bank_accounts
+     *
+     * @param string $id
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'issuer_bank_accounts',
+     *     issuer: string,
+     *     livemode: bool,
+     *     clabe_grouping: 'cuenta'|'tarjeta'|'tercias'|'partes',
+     *     accounts: list<array{clabe: string, bank_name: string|null, beneficiary: string|null, reference: string|null, on_pdf: bool, show_logo: bool}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/emisores/get-issuer-bank-accounts
+     */
+    public function getBankAccounts(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/issuers/' . rawurlencode($id) . '/bank_accounts', [], $options);
+    }
+
+    /**
+     * Cambiar las cuentas bancarias
+     *
+     * Reemplaza las cuentas donde le pagan al emisor: mande la lista completa, en el orden en que
+     * se muestran. Se ven en el siguiente PDF que pida, también de lo ya timbrado. En producción
+     * avisamos por correo a los administradores de su cuenta cuando cambia la CLABE, el banco o el
+     * beneficiario, y queda en Desarrolladores › Actividad. En un RFC de su propia empresa,
+     * agregar una CLABE o cambiar su banco o beneficiario se hace en la app (403
+     * bank_account_requires_app). En pruebas, los emisores comparten el RFC del SAT pero cada uno
+     * guarda sus cuentas.
+     *
+     * POST /v1/issuers/{id}/bank_accounts
+     *
+     * @param string $id
+     * @param array{
+     *     accounts: list<array{clabe: string, bank_name?: string|null, beneficiary?: string|null, reference?: string|null, on_pdf?: bool, show_logo?: bool}>,
+     *     clabe_grouping?: 'cuenta'|'tarjeta'|'tercias'|'partes'|null,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'issuer_bank_accounts',
+     *     issuer: string,
+     *     livemode: bool,
+     *     clabe_grouping: 'cuenta'|'tarjeta'|'tercias'|'partes',
+     *     accounts: list<array{clabe: string, bank_name: string|null, beneficiary: string|null, reference: string|null, on_pdf: bool, show_logo: bool}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/emisores/update-issuer-bank-accounts
+     */
+    public function updateBankAccounts(string $id, array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/issuers/' . rawurlencode($id) . '/bank_accounts', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
      * Subir el logo
      *
      * El logo del emisor (PNG o JPG de hasta 1 MB, en base64): va en sus PDF, sus correos y la
