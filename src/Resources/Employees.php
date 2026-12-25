@@ -575,7 +575,7 @@ final class Employees
      *     phones: int,
      *     last_seen_at: string|null,
      *     push_phones: int,
-     *     notices: list<array{kind: 'receipt'|'receipt_canceled'|'vacation_approved'|'vacation_rejected'|'sign_reminder'|'survey'|'review', channel: 'push'|'email'|'off'|'none'|'skipped'|'stale'|null, created_at: string, sent_at: string|null}>,
+     *     notices: list<array{kind: 'receipt'|'receipt_canceled'|'vacation_approved'|'vacation_rejected'|'sign_reminder'|'survey'|'review'|'document', channel: 'push'|'email'|'off'|'none'|'skipped'|'stale'|null, created_at: string, sent_at: string|null}>,
      *     signed_receipts: list<array{uuid: string, signed_at: string}>,
      * }
      * @throws FiscalistoException
@@ -608,7 +608,7 @@ final class Employees
      *     phones: int,
      *     last_seen_at: string|null,
      *     push_phones: int,
-     *     notices: list<array{kind: 'receipt'|'receipt_canceled'|'vacation_approved'|'vacation_rejected'|'sign_reminder'|'survey'|'review', channel: 'push'|'email'|'off'|'none'|'skipped'|'stale'|null, created_at: string, sent_at: string|null}>,
+     *     notices: list<array{kind: 'receipt'|'receipt_canceled'|'vacation_approved'|'vacation_rejected'|'sign_reminder'|'survey'|'review'|'document', channel: 'push'|'email'|'off'|'none'|'skipped'|'stale'|null, created_at: string, sent_at: string|null}>,
      *     signed_receipts: list<array{uuid: string, signed_at: string}>,
      * }
      * @throws FiscalistoException
@@ -618,6 +618,130 @@ final class Employees
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('POST', '/v1/employees/' . rawurlencode($id) . '/portal', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Ver los datos del contrato de un empleado
+     *
+     * Lo que el artículo 25 de la Ley Federal del Trabajo pide en el contrato y la nómina no
+     * guarda: domicilio, servicios, lugar, horario, pago y beneficiarios.
+     *
+     * GET /v1/employees/{id}/contract_data
+     *
+     * @param string $id
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'employee_contract_data',
+     *     livemode: bool,
+     *     employee: string,
+     *     nationality: string|null,
+     *     marital_status: string|null,
+     *     address: string|null,
+     *     phone: string|null,
+     *     duties: string|null,
+     *     work_place: string|null,
+     *     schedule: string|null,
+     *     weekly_hours: float|int|null,
+     *     rest_days: string|null,
+     *     pay_place: string|null,
+     *     pay_day: string|null,
+     *     beneficiaries: list<array{name: string, relation: string|null, share_percent: float|int}>,
+     *     emergency_name: string|null,
+     *     emergency_phone: string|null,
+     *     warning: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/nomina/get-employee-contract-data
+     */
+    public function getContractData(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/employees/' . rawurlencode($id) . '/contract_data', [], $options);
+    }
+
+    /**
+     * Guardar los datos del contrato de un empleado
+     *
+     * Cambia lo que mande; null borra el dato. Los borradores toman el dato nuevo; lo ya enviado
+     * no cambia.
+     *
+     * POST /v1/employees/{id}/contract_data
+     *
+     * @param string $id
+     * @param array{
+     *     nationality?: string|null,
+     *     marital_status?: string|null,
+     *     address?: string|null,
+     *     phone?: string|null,
+     *     duties?: string|null,
+     *     work_place?: string|null,
+     *     schedule?: string|null,
+     *     weekly_hours?: float|int|null,
+     *     rest_days?: string|null,
+     *     pay_place?: string|null,
+     *     pay_day?: string|null,
+     *     beneficiaries?: list<array{name: string, relation?: string, share_percent: float|int}>,
+     *     emergency_name?: string|null,
+     *     emergency_phone?: string|null,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'employee_contract_data',
+     *     livemode: bool,
+     *     employee: string,
+     *     nationality: string|null,
+     *     marital_status: string|null,
+     *     address: string|null,
+     *     phone: string|null,
+     *     duties: string|null,
+     *     work_place: string|null,
+     *     schedule: string|null,
+     *     weekly_hours: float|int|null,
+     *     rest_days: string|null,
+     *     pay_place: string|null,
+     *     pay_day: string|null,
+     *     beneficiaries: list<array{name: string, relation: string|null, share_percent: float|int}>,
+     *     emergency_name: string|null,
+     *     emergency_phone: string|null,
+     *     warning: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/nomina/update-employee-contract-data
+     */
+    public function updateContractData(string $id, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/employees/' . rawurlencode($id) . '/contract_data', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Ver qué falta de la salida de un empleado
+     *
+     * Con end_date en el pasado o de hoy: la constancia de servicios, el aviso de rescisión, el
+     * aviso de la pensión alimenticia, la baja al IMSS, el finiquito, la renuncia y el convenio,
+     * según su caso, con su fundamento y su último día. Cada paso queda hecho cuando existe su
+     * prueba: el documento firmado, el archivo guardado, el recibo timbrado o el movimiento
+     * presentado. steps viene vacío mientras el empleado sigue activo.
+     *
+     * GET /v1/employees/{id}/exit_steps
+     *
+     * @param string $id
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'employee_exit_steps',
+     *     livemode: bool,
+     *     employee: string,
+     *     end_date: string|null,
+     *     next_due_date: string|null,
+     *     steps: list<array{type: 'rescision'|'constancia'|'pension'|'baja_imss'|'finiquito'|'renuncia'|'convenio', status: 'done'|'pending'|'late', title: string, detail: string, law: string|null, due_date: string|null, document: string|null}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/nomina/get-employee-exit-steps
+     */
+    public function getExitSteps(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/employees/' . rawurlencode($id) . '/exit_steps', [], $options);
     }
 
     /**

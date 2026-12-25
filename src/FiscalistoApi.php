@@ -150,6 +150,21 @@ abstract class FiscalistoApi extends Core
     public readonly Resources\RepseReturns $repseReturns;
 
     /** Nómina. */
+    public readonly Resources\RiskCases $riskCases;
+
+    /** Nómina. */
+    public readonly Resources\RiskPremiums $riskPremiums;
+
+    /** Nómina. */
+    public readonly Resources\StandingJobs $standingJobs;
+
+    /** Nómina. */
+    public readonly Resources\EmployeeDocuments $employeeDocuments;
+
+    /** Nómina. */
+    public readonly Resources\EmployeeDocumentTemplates $employeeDocumentTemplates;
+
+    /** Nómina. */
     public readonly Resources\PayrollOrgChart $payrollOrgChart;
 
     /** Nómina. */
@@ -622,6 +637,11 @@ abstract class FiscalistoApi extends Core
         $this->repseContracts = new Resources\RepseContracts($this);
         $this->repseProfile = new Resources\RepseProfile($this);
         $this->repseReturns = new Resources\RepseReturns($this);
+        $this->riskCases = new Resources\RiskCases($this);
+        $this->riskPremiums = new Resources\RiskPremiums($this);
+        $this->standingJobs = new Resources\StandingJobs($this);
+        $this->employeeDocuments = new Resources\EmployeeDocuments($this);
+        $this->employeeDocumentTemplates = new Resources\EmployeeDocumentTemplates($this);
         $this->payrollOrgChart = new Resources\PayrollOrgChart($this);
         $this->hiring = new Resources\Hiring($this);
         $this->candidates = new Resources\Candidates($this);

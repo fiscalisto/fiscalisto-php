@@ -51,7 +51,7 @@ final class Settlements
      *     added: int,
      *     duplicates: int,
      *     warnings: list<string>,
-     *     settlement: array{id: string, livemode: bool, object: 'settlement', issuer: string, origin: 'stripe'|'mercado_pago'|'clip'|'card_terminal'|'mercado_libre'|'amazon'|'tiktok_shop'|'uber_eats'|'rappi'|'didi'|'other', account: string|null, reference: string, date: string|null, currency: string, opening_balance: float|int, payout: float|int, closing_balance: float|int, operations_count: int, totals: array<string, mixed>, difference: float|int, status: 'unbalanced'|'awaiting_deposit'|'ready_to_post'|'outdated'|'posted'|'reconciled', deposit: array<string, mixed>|null, suggested_deposits: list<array<string, mixed>>|null, sale_invoices: list<array<string, mixed>>, sale_invoices_count: int, fee_invoices: list<array<string, mixed>>, suggested_fee_invoices: list<array<string, mixed>>|null, missing: array<string, mixed>, manual_entry: string|null, proposed_entry: list<array<string, mixed>>, notices: list<string>, created_at: string|null},
+     *     settlement: array{id: string, livemode: bool, object: 'settlement', issuer: string, origin: 'stripe'|'mercado_pago'|'clip'|'card_terminal'|'mercado_libre'|'amazon'|'tiktok_shop'|'uber_eats'|'rappi'|'didi'|'other', account: string|null, reference: string, date: string|null, currency: string, opening_balance: float|int, payout: float|int, closing_balance: float|int, operations_count: int, totals: array<string, mixed>, difference: float|int, status: 'unbalanced'|'awaiting_deposit'|'returned'|'ready_to_post'|'outdated'|'posted'|'reconciled', deposit: array<string, mixed>|null, suggested_deposits: list<array<string, mixed>>|null, sale_invoices: list<array<string, mixed>>, sale_invoices_count: int, fee_invoices: list<array<string, mixed>>, suggested_fee_invoices: list<array<string, mixed>>|null, missing: array<string, mixed>, manual_entry: string|null, proposed_entry: list<array<string, mixed>>, notices: list<string>, created_at: string|null},
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/create-settlement
@@ -86,7 +86,7 @@ final class Settlements
      *     'created[lt]'?: string,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'settlement', issuer: string, origin: 'stripe'|'mercado_pago'|'clip'|'card_terminal'|'mercado_libre'|'amazon'|'tiktok_shop'|'uber_eats'|'rappi'|'didi'|'other', account: string|null, reference: string, date: string|null, currency: string, opening_balance: float|int, payout: float|int, closing_balance: float|int, operations_count: int, totals: array<string, mixed>, difference: float|int, status: 'unbalanced'|'awaiting_deposit'|'ready_to_post'|'outdated'|'posted'|'reconciled', deposit: array<string, mixed>|null, suggested_deposits: list<array<string, mixed>>|null, sale_invoices: list<array<string, mixed>>, sale_invoices_count: int, fee_invoices: list<array<string, mixed>>, suggested_fee_invoices: list<array<string, mixed>>|null, missing: array<string, mixed>, manual_entry: string|null, proposed_entry: list<array<string, mixed>>, notices: list<string>, created_at: string|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'settlement', issuer: string, origin: 'stripe'|'mercado_pago'|'clip'|'card_terminal'|'mercado_libre'|'amazon'|'tiktok_shop'|'uber_eats'|'rappi'|'didi'|'other', account: string|null, reference: string, date: string|null, currency: string, opening_balance: float|int, payout: float|int, closing_balance: float|int, operations_count: int, totals: array<string, mixed>, difference: float|int, status: 'unbalanced'|'awaiting_deposit'|'returned'|'ready_to_post'|'outdated'|'posted'|'reconciled', deposit: array<string, mixed>|null, suggested_deposits: list<array<string, mixed>>|null, sale_invoices: list<array<string, mixed>>, sale_invoices_count: int, fee_invoices: list<array<string, mixed>>, suggested_fee_invoices: list<array<string, mixed>>|null, missing: array<string, mixed>, manual_entry: string|null, proposed_entry: list<array<string, mixed>>, notices: list<string>, created_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/list-settlements
      */
@@ -122,7 +122,7 @@ final class Settlements
      *     operations_count: int,
      *     totals: array{sale: float|int, refund: float|int, chargeback: float|int, fee: float|int, fee_tax: float|int, shipping: float|int, isr_withheld: float|int, iva_withheld: float|int, reserve: float|int, adjustment: float|int, unclassified: float|int},
      *     difference: float|int,
-     *     status: 'unbalanced'|'awaiting_deposit'|'ready_to_post'|'outdated'|'posted'|'reconciled',
+     *     status: 'unbalanced'|'awaiting_deposit'|'returned'|'ready_to_post'|'outdated'|'posted'|'reconciled',
      *     deposit: array{bank_transaction: string, date: string, amount: float|int, description: string}|null,
      *     suggested_deposits: list<array{bank_transaction: string, date: string, amount: float|int, description: string, confidence: 'high'|'medium'}>|null,
      *     sale_invoices: list<array{uuid: string, tax_id: string|null, legal_name: string|null, folio: string|null, amount: float|int, covered: float|int, operations: int, unavailable: bool, payment_pending: bool}>,
@@ -216,7 +216,7 @@ final class Settlements
      *     operations_count: int,
      *     totals: array{sale: float|int, refund: float|int, chargeback: float|int, fee: float|int, fee_tax: float|int, shipping: float|int, isr_withheld: float|int, iva_withheld: float|int, reserve: float|int, adjustment: float|int, unclassified: float|int},
      *     difference: float|int,
-     *     status: 'unbalanced'|'awaiting_deposit'|'ready_to_post'|'outdated'|'posted'|'reconciled',
+     *     status: 'unbalanced'|'awaiting_deposit'|'returned'|'ready_to_post'|'outdated'|'posted'|'reconciled',
      *     deposit: array{bank_transaction: string, date: string, amount: float|int, description: string}|null,
      *     suggested_deposits: list<array{bank_transaction: string, date: string, amount: float|int, description: string, confidence: 'high'|'medium'}>|null,
      *     sale_invoices: list<array{uuid: string, tax_id: string|null, legal_name: string|null, folio: string|null, amount: float|int, covered: float|int, operations: int, unavailable: bool, payment_pending: bool}>,
@@ -263,7 +263,7 @@ final class Settlements
      *     operations_count: int,
      *     totals: array{sale: float|int, refund: float|int, chargeback: float|int, fee: float|int, fee_tax: float|int, shipping: float|int, isr_withheld: float|int, iva_withheld: float|int, reserve: float|int, adjustment: float|int, unclassified: float|int},
      *     difference: float|int,
-     *     status: 'unbalanced'|'awaiting_deposit'|'ready_to_post'|'outdated'|'posted'|'reconciled',
+     *     status: 'unbalanced'|'awaiting_deposit'|'returned'|'ready_to_post'|'outdated'|'posted'|'reconciled',
      *     deposit: array{bank_transaction: string, date: string, amount: float|int, description: string}|null,
      *     suggested_deposits: list<array{bank_transaction: string, date: string, amount: float|int, description: string, confidence: 'high'|'medium'}>|null,
      *     sale_invoices: list<array{uuid: string, tax_id: string|null, legal_name: string|null, folio: string|null, amount: float|int, covered: float|int, operations: int, unavailable: bool, payment_pending: bool}>,
@@ -313,7 +313,7 @@ final class Settlements
      *     operations_count: int,
      *     totals: array{sale: float|int, refund: float|int, chargeback: float|int, fee: float|int, fee_tax: float|int, shipping: float|int, isr_withheld: float|int, iva_withheld: float|int, reserve: float|int, adjustment: float|int, unclassified: float|int},
      *     difference: float|int,
-     *     status: 'unbalanced'|'awaiting_deposit'|'ready_to_post'|'outdated'|'posted'|'reconciled',
+     *     status: 'unbalanced'|'awaiting_deposit'|'returned'|'ready_to_post'|'outdated'|'posted'|'reconciled',
      *     deposit: array{bank_transaction: string, date: string, amount: float|int, description: string}|null,
      *     suggested_deposits: list<array{bank_transaction: string, date: string, amount: float|int, description: string, confidence: 'high'|'medium'}>|null,
      *     sale_invoices: list<array{uuid: string, tax_id: string|null, legal_name: string|null, folio: string|null, amount: float|int, covered: float|int, operations: int, unavailable: bool, payment_pending: bool}>,
@@ -363,7 +363,7 @@ final class Settlements
      *     operations_count: int,
      *     totals: array{sale: float|int, refund: float|int, chargeback: float|int, fee: float|int, fee_tax: float|int, shipping: float|int, isr_withheld: float|int, iva_withheld: float|int, reserve: float|int, adjustment: float|int, unclassified: float|int},
      *     difference: float|int,
-     *     status: 'unbalanced'|'awaiting_deposit'|'ready_to_post'|'outdated'|'posted'|'reconciled',
+     *     status: 'unbalanced'|'awaiting_deposit'|'returned'|'ready_to_post'|'outdated'|'posted'|'reconciled',
      *     deposit: array{bank_transaction: string, date: string, amount: float|int, description: string}|null,
      *     suggested_deposits: list<array{bank_transaction: string, date: string, amount: float|int, description: string, confidence: 'high'|'medium'}>|null,
      *     sale_invoices: list<array{uuid: string, tax_id: string|null, legal_name: string|null, folio: string|null, amount: float|int, covered: float|int, operations: int, unavailable: bool, payment_pending: bool}>,
@@ -414,7 +414,7 @@ final class Settlements
      *     operations_count: int,
      *     totals: array{sale: float|int, refund: float|int, chargeback: float|int, fee: float|int, fee_tax: float|int, shipping: float|int, isr_withheld: float|int, iva_withheld: float|int, reserve: float|int, adjustment: float|int, unclassified: float|int},
      *     difference: float|int,
-     *     status: 'unbalanced'|'awaiting_deposit'|'ready_to_post'|'outdated'|'posted'|'reconciled',
+     *     status: 'unbalanced'|'awaiting_deposit'|'returned'|'ready_to_post'|'outdated'|'posted'|'reconciled',
      *     deposit: array{bank_transaction: string, date: string, amount: float|int, description: string}|null,
      *     suggested_deposits: list<array{bank_transaction: string, date: string, amount: float|int, description: string, confidence: 'high'|'medium'}>|null,
      *     sale_invoices: list<array{uuid: string, tax_id: string|null, legal_name: string|null, folio: string|null, amount: float|int, covered: float|int, operations: int, unavailable: bool, payment_pending: bool}>,
@@ -461,7 +461,7 @@ final class Settlements
      *     operations_count: int,
      *     totals: array{sale: float|int, refund: float|int, chargeback: float|int, fee: float|int, fee_tax: float|int, shipping: float|int, isr_withheld: float|int, iva_withheld: float|int, reserve: float|int, adjustment: float|int, unclassified: float|int},
      *     difference: float|int,
-     *     status: 'unbalanced'|'awaiting_deposit'|'ready_to_post'|'outdated'|'posted'|'reconciled',
+     *     status: 'unbalanced'|'awaiting_deposit'|'returned'|'ready_to_post'|'outdated'|'posted'|'reconciled',
      *     deposit: array{bank_transaction: string, date: string, amount: float|int, description: string}|null,
      *     suggested_deposits: list<array{bank_transaction: string, date: string, amount: float|int, description: string, confidence: 'high'|'medium'}>|null,
      *     sale_invoices: list<array{uuid: string, tax_id: string|null, legal_name: string|null, folio: string|null, amount: float|int, covered: float|int, operations: int, unavailable: bool, payment_pending: bool}>,
@@ -481,6 +481,135 @@ final class Settlements
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('DELETE', '/v1/settlements/' . rawurlencode($id) . '/post', [], $options);
+    }
+
+    /**
+     * Listar las conexiones automáticas de liquidaciones
+     *
+     * Las cuentas de Stripe y Mercado Pago que el emisor ya conectó en Cobros en línea, y si sus
+     * depósitos llegan solos. Con skipped_deposits, los que no se pudieron traer y por qué.
+     *
+     * GET /v1/settlement_connections
+     *
+     * @param array{issuer?: string} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'list',
+     *     data: list<array{object: 'settlement_connection', livemode: bool, issuer: string, origin: 'stripe'|'mercado_pago', connected: bool, account: string|null, enabled: bool, since: string|null, last_read_at: string|null, preparing: bool, problem: array<string, mixed>|null, skipped_deposits: list<array<string, mixed>>}>,
+     *     has_more: bool,
+     *     url: string,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/list-settlement-connections
+     */
+    public function connections(array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/settlement_connections', ['query' => $params], $options);
+    }
+
+    /**
+     * Encender una conexión automática
+     *
+     * Desde since, cada depósito de la cuenta llega como liquidación con sus ventas, comisiones e
+     * impuestos. Fiscalisto solo lee: no confirma depósitos ni registra pólizas. Sin una cuenta
+     * conectada contesta settlement_invalid. Repetirla con otro since vuelve a leer desde ese día
+     * sin duplicar.
+     *
+     * POST /v1/settlement_connections/{origin}
+     *
+     * @param string $origin
+     * @param array{issuer?: string, since: string} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'settlement_connection',
+     *     livemode: bool,
+     *     issuer: string,
+     *     origin: 'stripe'|'mercado_pago',
+     *     connected: bool,
+     *     account: string|null,
+     *     enabled: bool,
+     *     since: string|null,
+     *     last_read_at: string|null,
+     *     preparing: bool,
+     *     problem: array{code: 'reconnect'|'account_changed'|'report_columns'|'origin_unavailable', message: string}|null,
+     *     skipped_deposits: list<array{reference: string, date: string, amount: float|int, currency: string, reason: 'manual_payout'|'unbalanced'|'currency'|'too_large'}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/enable-settlement-connection
+     */
+    public function enableConnection(string $origin, array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/settlement_connections/' . rawurlencode($origin), ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Apagar una conexión automática
+     *
+     * Las liquidaciones que ya trajo se quedan.
+     *
+     * DELETE /v1/settlement_connections/{origin}
+     *
+     * @param string $origin
+     * @param array{issuer?: string} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'settlement_connection',
+     *     livemode: bool,
+     *     issuer: string,
+     *     origin: 'stripe'|'mercado_pago',
+     *     connected: bool,
+     *     account: string|null,
+     *     enabled: bool,
+     *     since: string|null,
+     *     last_read_at: string|null,
+     *     preparing: bool,
+     *     problem: array{code: 'reconnect'|'account_changed'|'report_columns'|'origin_unavailable', message: string}|null,
+     *     skipped_deposits: list<array{reference: string, date: string, amount: float|int, currency: string, reason: 'manual_payout'|'unbalanced'|'currency'|'too_large'}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/disable-settlement-connection
+     */
+    public function disableConnection(string $origin, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('DELETE', '/v1/settlement_connections/' . rawurlencode($origin), ['query' => $params], $options);
+    }
+
+    /**
+     * Traer los depósitos ahora
+     *
+     * Lee la cuenta en ese momento, hasta 20 segundos; lo que falte sigue solo. Mercado Pago tarda
+     * unos minutos en preparar su reporte: mientras, preparing es true. Si ya se está leyendo
+     * contesta settlement_invalid.
+     *
+     * POST /v1/settlement_connections/{origin}/run
+     *
+     * @param string $origin
+     * @param array{issuer?: string} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'settlement_connection',
+     *     livemode: bool,
+     *     issuer: string,
+     *     origin: 'stripe'|'mercado_pago',
+     *     connected: bool,
+     *     account: string|null,
+     *     enabled: bool,
+     *     since: string|null,
+     *     last_read_at: string|null,
+     *     preparing: bool,
+     *     problem: array{code: 'reconnect'|'account_changed'|'report_columns'|'origin_unavailable', message: string}|null,
+     *     skipped_deposits: list<array{reference: string, date: string, amount: float|int, currency: string, reason: 'manual_payout'|'unbalanced'|'currency'|'too_large'}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/run-settlement-connection
+     */
+    public function runConnection(string $origin, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/settlement_connections/' . rawurlencode($origin) . '/run', ['body' => $params, 'idempotent' => true], $options);
     }
 
     /**
