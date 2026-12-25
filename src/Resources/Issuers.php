@@ -204,7 +204,10 @@ final class Issuers
     /**
      * Archivar un emisor
      *
-     * Deja de timbrar; sus comprobantes se quedan.
+     * Deja de timbrar; sus comprobantes se quedan. Archivarlo no borra su CSD ni su e.firma:
+     * siguen guardados, cifrados, para poder cancelar sus facturas. Para borrarlos, antes o
+     * después de archivarlo, use DELETE /v1/issuers/{id}/certificates y DELETE
+     * /v1/issuers/{id}/efirma.
      *
      * DELETE /v1/issuers/{id}
      *
@@ -248,8 +251,8 @@ final class Issuers
      * Subir el CSD
      *
      * El certificado de sello digital (.cer y .key en base64) y la contraseña de la llave. Se
-     * guarda cifrado y solo se usa para sellar. En pruebas se revisa pero se timbra con el CSD de
-     * pruebas del SAT.
+     * guarda cifrado y solo se usa para sellar; puede borrarlo con DELETE. En pruebas se revisa
+     * pero se timbra con el CSD de pruebas del SAT.
      *
      * POST /v1/issuers/{id}/certificates
      *
@@ -288,6 +291,55 @@ final class Issuers
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('POST', '/v1/issuers/' . rawurlencode($id) . '/certificates', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Borrar el CSD
+     *
+     * Borra para siempre el CSD del emisor: el certificado, la llave y la contraseña, y la copia
+     * registrada con el PAC deja de poder usarse. Desde ese momento no timbra ni cancela, tampoco
+     * lo programado, lo recurrente ni lo que esté en cola, que falla con el aviso de que falta el
+     * CSD; lo que ya se estaba enviando termina. Sus comprobantes se quedan. También funciona con
+     * un emisor archivado. Repetirla contesta lo mismo. Para volver a timbrar suba otro CSD. Manda
+     * el evento issuer.certificate_deleted. En pruebas el emisor queda en needs_certificate hasta
+     * que mande un CSD.
+     *
+     * DELETE /v1/issuers/{id}/certificates
+     *
+     * @param string $id
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     livemode: bool,
+     *     object: 'issuer',
+     *     source: 'api'|'empresa',
+     *     type: 'own'|'connected'|'portal',
+     *     tax_id: string,
+     *     legal_name: string|null,
+     *     tax_system: string|null,
+     *     zip: string|null,
+     *     status: 'active'|'needs_certificate'|'certificate_expired'|'needs_efirma'|'archived',
+     *     requirement: string|null,
+     *     certificate: array{serial_number: string|null, expires_at: string|null}|null,
+     *     sat_downloads: array{available: bool, efirma_expires_at: string|null},
+     *     employer_registration: string|null,
+     *     employer_registrations: list<array{registration: string, label: string|null, imss_guide: string|null, risk_premium: float|int|null, is_default: bool}>,
+     *     curp: string|null,
+     *     donation_authorization: array{number: string, date: string|null}|null,
+     *     stamps_as: string,
+     *     sandbox: string|null,
+     *     test_clock: array{frozen_time: string}|null,
+     *     created_at: string|null,
+     *     archived_at: string|null,
+     *     metadata: array<string, mixed>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/emisores/delete-certificate
+     */
+    public function deleteCertificate(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('DELETE', '/v1/issuers/' . rawurlencode($id) . '/certificates', [], $options);
     }
 
     /**
@@ -488,8 +540,8 @@ final class Issuers
      * con la e.firma del emisor. La e.firma se usa en memoria para esa firma y no se guarda, salvo
      * que mande keep_for_downloads: true para pedirle al SAT las facturas del emisor (POST
      * /v1/sat_downloads); entonces se guarda cifrada y puede borrarla con DELETE. En pruebas no
-     * firma nada ni se guarda: con keep_for_downloads se revisa igual y queda su vencimiento en
-     * sat_downloads.efirma_expires_at.
+     * firma nada ni se guarda, pero se revisa igual (también acepta las e.firma de prueba del
+     * SAT): con keep_for_downloads queda su vencimiento en sat_downloads.efirma_expires_at.
      *
      * POST /v1/issuers/{id}/efirma
      *
@@ -533,8 +585,10 @@ final class Issuers
     /**
      * Borrar la e.firma guardada
      *
-     * Borra la e.firma que guardó con keep_for_downloads. El emisor sigue timbrando; ya no puede
-     * pedir descargas al SAT hasta que la mande de nuevo.
+     * Borra para siempre la e.firma que guardó con keep_for_downloads: el certificado, la llave y
+     * la contraseña. El emisor sigue timbrando; ya no puede pedir descargas al SAT hasta que la
+     * mande de nuevo. También funciona con un emisor archivado, que la conserva hasta que la
+     * borre. Repetirla contesta lo mismo.
      *
      * DELETE /v1/issuers/{id}/efirma
      *

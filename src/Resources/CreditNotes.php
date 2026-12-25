@@ -21,18 +21,25 @@ final class CreditNotes
     /**
      * Timbrar una nota de crédito
      *
-     * Un egreso (tipo E) relacionado 01 (o 03, devolución) a una factura, con su IVA y retenciones
-     * en la misma proporción. amount es antes de impuestos.
+     * Un egreso (tipo E) relacionado 01 (o 03, devolución) a una factura, con su IVA y
+     * retenciones. Mande amount (antes de impuestos, repartido entre toda la factura), total (con
+     * impuestos) o items (las unidades o el descuento de ciertos conceptos). Nunca acredita más de
+     * lo que queda de la factura ni de cada concepto.
      *
      * POST /v1/credit_notes
      *
      * @param array{
      *     issuer?: string,
      *     invoice: string,
-     *     amount: float|int,
+     *     amount?: float|int,
+     *     total?: float|int,
+     *     items?: list<array{item: int, quantity?: float|int, amount?: float|int}>,
      *     description?: string,
      *     payment_form: string,
      *     relationship?: '01'|'03',
+     *     series?: string,
+     *     folio?: int|string,
+     *     continue_sequence?: bool,
      *     send_email?: bool,
      *     email?: string,
      *     email_cc?: string|null,
@@ -97,6 +104,66 @@ final class CreditNotes
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('POST', '/v1/credit_notes', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Revisar una nota de crédito sin timbrar
+     *
+     * El mismo cuerpo y las mismas revisiones que POST /v1/credit_notes, sin timbrar: los
+     * conceptos, los impuestos y el total de la nota, y el XML sin sellar. No pide Idempotency-Key
+     * y sirve con una llave de solo lectura.
+     *
+     * POST /v1/credit_notes/preview
+     *
+     * @param array{
+     *     issuer?: string,
+     *     invoice: string,
+     *     amount?: float|int,
+     *     total?: float|int,
+     *     items?: list<array{item: int, quantity?: float|int, amount?: float|int}>,
+     *     description?: string,
+     *     payment_form: string,
+     *     relationship?: '01'|'03',
+     *     series?: string,
+     *     folio?: int|string,
+     *     continue_sequence?: bool,
+     *     send_email?: bool,
+     *     email?: string,
+     *     email_cc?: string|null,
+     *     metadata?: array<string, mixed>,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'invoice_preview',
+     *     livemode: bool,
+     *     issuer: string,
+     *     branch: string|null,
+     *     type: 'I'|'E'|'T',
+     *     series: string|null,
+     *     folio: string|null,
+     *     date: string|null,
+     *     customer: array{tax_id: string|null, legal_name: string|null, tax_system?: string, zip?: string, foreign?: array<string, mixed>},
+     *     use: string|null,
+     *     payment_form: string|null,
+     *     payment_method: string|null,
+     *     currency: string,
+     *     exchange_rate: float|int|null,
+     *     items: list<array<string, mixed>>,
+     *     subtotal: float|int|null,
+     *     discount: float|int|null,
+     *     taxes: array{iva: float|int|null, ieps: float|null, iva_withheld: float|null, isr_withheld: float|null, local_transferred: float|null, local_withheld: float|null}|null,
+     *     total: float|int,
+     *     warnings: list<array{code: string, message: string}>,
+     *     unsigned_xml: string,
+     *     advance_application?: array{advance: string|null, advance_uuid: string, applied: array<string, mixed>, applied_in_invoice: array<string, mixed>, remaining: float|int, method: 'egreso'|'remanente', amount_due: float|int, additional_advances?: list<array<string, mixed>>, discount_adjustments?: list<array<string, mixed>>},
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/pagos-y-notas-de-credito/preview-credit-note
+     */
+    public function preview(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/credit_notes/preview', ['body' => $params, 'idempotent' => true], $options);
     }
 
     /**

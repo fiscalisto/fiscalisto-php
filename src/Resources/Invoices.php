@@ -1103,6 +1103,39 @@ final class Invoices
     }
 
     /**
+     * Ver lo que queda por acreditar de una factura
+     *
+     * Cuánto acreditaron sus notas de crédito, cuánto queda antes y después de impuestos, las
+     * unidades que quedan por devolver de cada concepto y los ids de las notas.
+     *
+     * GET /v1/invoices/{id}/creditable
+     *
+     * @param string $id
+     * @param array{issuer?: string} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'creditable',
+     *     livemode: bool,
+     *     invoice: string,
+     *     uuid: string,
+     *     currency: string,
+     *     subtotal: float|int,
+     *     amount_credited: float|int,
+     *     amount_available: float|int,
+     *     total_available: float|int|null,
+     *     items: list<array{item: int, description: string, quantity: float|int, quantity_available: float|int, amount: float|int, amount_available: float|int}>,
+     *     credit_notes: list<array{id: string|null, uuid: string|null, amount: float|int}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/pagos-y-notas-de-credito/get-invoice-creditable
+     */
+    public function creditable(string $id, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/invoices/' . rawurlencode($id) . '/creditable', ['query' => $params], $options);
+    }
+
+    /**
      * Crear un enlace para descargar una factura
      *
      * Como «Compartir» en la app: un enlace que abre cualquiera que lo tenga, sin llave, para
