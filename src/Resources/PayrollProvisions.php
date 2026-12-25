@@ -25,7 +25,8 @@ final class PayrollProvisions
      * recibos de nómina timbrados (su salario base de cotización y sus días, con faltas e
      * incapacidades como dice la Ley del Seguro Social), el impuesto sobre nómina del mes y la
      * póliza de provisión, si ya se registró. Como Cierre del mes › Cuotas patronales del mes en
-     * la app. Se calcula con las tasas de 2026; otro año contesta parameter_invalid en month.
+     * la app. Se calcula desde enero de 2026 y hasta el último mes con salario mínimo y UMA
+     * publicados (hoy, enero de 2027); otro mes contesta parameter_invalid en month.
      *
      * GET /v1/accounting/payroll_provisions/{month}
      *

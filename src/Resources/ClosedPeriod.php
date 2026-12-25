@@ -50,11 +50,12 @@ final class ClosedPeriod
      * Cierra la contabilidad hasta closed_through (y los meses anteriores), o la reabre con un mes
      * anterior o null. En un mes cerrado, crear, corregir o borrar una póliza a mano, registrar o
      * quitar la póliza de un movimiento de banco y dar de baja un activo contestan period_closed.
-     * Las facturas siguen llegando del SAT.
+     * Las facturas siguen llegando del SAT: closed_period/changes dice qué cambió desde que se
+     * cerró. reason es el motivo que guarda la bitácora.
      *
      * POST /v1/accounting/closed_period
      *
-     * @param array{issuer?: string, closed_through: string|null} $params
+     * @param array{issuer?: string, closed_through: string|null, reason?: string} $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     object: 'closed_period',

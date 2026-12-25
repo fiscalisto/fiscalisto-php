@@ -28,8 +28,9 @@ final class PayrollBankFiles
      * nómina timbrados (y no cancelados) con esa fecha de pago, los suma por empleado y le paga a
      * la CLABE de su ficha (clabe en el empleado): a la misma institución por cuenta, a otra por
      * SPEI. No cobra ni mueve dinero: usted lo sube al banco y lo autoriza ahí. Quien no se puede
-     * pagar (sin CLABE, otro banco en Santander) va en excluded con su razón. Suba el primero como
-     * prueba: cada portal lo valida antes de cargar nada.
+     * pagar (sin CLABE, otro banco en Santander) va en excluded con su razón.
+     * payments[].clabe_changed dice a quién le cambió la CLABE desde su última nómina pagada. Suba
+     * el primero como prueba: cada portal lo valida antes de cargar nada.
      *
      * POST /v1/payroll_bank_files
      *
@@ -56,7 +57,7 @@ final class PayrollBankFiles
      *     content_base64: string,
      *     total: float|int,
      *     count: int,
-     *     payments: list<array{employee: string|null, number: string|null, name: string, tax_id: string, amount: float|int, clabe: string, spei: bool, receipts: list<string>}>,
+     *     payments: list<array{employee: string|null, number: string|null, name: string, tax_id: string, amount: float|int, clabe: string, clabe_changed: bool, spei: bool, receipts: list<string>}>,
      *     excluded: list<array{employee: string|null, number: string|null, name: string, tax_id: string, amount: float|int, reason: string}>,
      * }
      * @throws FiscalistoException

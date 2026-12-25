@@ -249,6 +249,12 @@ abstract class FiscalistoApi extends Core
     public readonly Resources\MaterialityInvoices $materialityInvoices;
 
     /** Cumplimiento SAT. */
+    public readonly Resources\MaterialityEvidenceRequests $materialityEvidenceRequests;
+
+    /** Cumplimiento SAT. */
+    public readonly Resources\MaterialityDossiers $materialityDossiers;
+
+    /** Cumplimiento SAT. */
     public readonly Resources\SatReviews $satReviews;
 
     /** Cumplimiento SAT. */
@@ -398,6 +404,9 @@ abstract class FiscalistoApi extends Core
     /** Autofactura. */
     public readonly Resources\Tickets $tickets;
 
+    /** Autofactura. */
+    public readonly Resources\GlobalInvoices $globalInvoices;
+
     /** Punto de venta. */
     public readonly Resources\Pos $pos;
 
@@ -406,6 +415,15 @@ abstract class FiscalistoApi extends Core
 
     /** Contabilidad. */
     public readonly Resources\VatRefundRequests $vatRefundRequests;
+
+    /** Contabilidad. */
+    public readonly Resources\IncomeTaxSettings $incomeTaxSettings;
+
+    /** Contabilidad. */
+    public readonly Resources\ForeignSuppliers $foreignSuppliers;
+
+    /** Contabilidad. */
+    public readonly Resources\ForeignOperations $foreignOperations;
 
     /** Contabilidad. */
     public readonly Resources\ManualEntries $manualEntries;
@@ -448,6 +466,9 @@ abstract class FiscalistoApi extends Core
 
     /** Contabilidad. */
     public readonly Resources\ResicoAnnualReturns $resicoAnnualReturns;
+
+    /** Contabilidad. */
+    public readonly Resources\CashFlowAnnualReturns $cashFlowAnnualReturns;
 
     /** Contabilidad. */
     public readonly Resources\NonprofitAnnualReturns $nonprofitAnnualReturns;
@@ -607,6 +628,8 @@ abstract class FiscalistoApi extends Core
         $this->companyReport = new Resources\CompanyReport($this);
         $this->materialitySuppliers = new Resources\MaterialitySuppliers($this);
         $this->materialityInvoices = new Resources\MaterialityInvoices($this);
+        $this->materialityEvidenceRequests = new Resources\MaterialityEvidenceRequests($this);
+        $this->materialityDossiers = new Resources\MaterialityDossiers($this);
         $this->satReviews = new Resources\SatReviews($this);
         $this->satRiskCheck = new Resources\SatRiskCheck($this);
         $this->taxDiscrepancy = new Resources\TaxDiscrepancy($this);
@@ -657,9 +680,13 @@ abstract class FiscalistoApi extends Core
         $this->satDeclarations = new Resources\SatDeclarations($this);
         $this->satRefreshes = new Resources\SatRefreshes($this);
         $this->tickets = new Resources\Tickets($this);
+        $this->globalInvoices = new Resources\GlobalInvoices($this);
         $this->pos = new Resources\Pos($this);
         $this->accounting = new Resources\Accounting($this);
         $this->vatRefundRequests = new Resources\VatRefundRequests($this);
+        $this->incomeTaxSettings = new Resources\IncomeTaxSettings($this);
+        $this->foreignSuppliers = new Resources\ForeignSuppliers($this);
+        $this->foreignOperations = new Resources\ForeignOperations($this);
         $this->manualEntries = new Resources\ManualEntries($this);
         $this->automaticEntries = new Resources\AutomaticEntries($this);
         $this->prepaidExpenses = new Resources\PrepaidExpenses($this);
@@ -674,6 +701,7 @@ abstract class FiscalistoApi extends Core
         $this->inflationAccounts = new Resources\InflationAccounts($this);
         $this->annualReturns = new Resources\AnnualReturns($this);
         $this->resicoAnnualReturns = new Resources\ResicoAnnualReturns($this);
+        $this->cashFlowAnnualReturns = new Resources\CashFlowAnnualReturns($this);
         $this->nonprofitAnnualReturns = new Resources\NonprofitAnnualReturns($this);
         $this->individualAnnualReturns = new Resources\IndividualAnnualReturns($this);
         $this->depreciationReconciliations = new Resources\DepreciationReconciliations($this);

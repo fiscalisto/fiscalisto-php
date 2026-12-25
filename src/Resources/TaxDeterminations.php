@@ -40,12 +40,17 @@ final class TaxDeterminations
      *     vat_collected: float|int,
      *     vat_creditable: float|int,
      *     vat_withheld_by_customers: float|int,
+     *     vat_option_difference: float|int|null,
      *     vat: float|int,
+     *     suggested_vat_balance: float|int,
+     *     vat_balance_applied: float|int|null,
      *     ieps_collected: float|int,
      *     ieps_creditable: float|int,
      *     ieps: float|int,
+     *     ieps_by_class: list<array{class: 'alcoholic_beverages'|'beer'|'alcohol_and_molasses'|'tobacco'|'motor_fuels'|'energy_drinks'|'flavored_drinks'|'fossil_fuels'|'pesticides'|'high_calorie_foods'|null, collected: float|int, creditable: float|int, ieps: float|int, balance: float|int, suggested_balance: float|int, balance_applied: float|int|null}>,
      *     suggested_isr: float|int|null,
      *     manual_entry: string|null,
+     *     outdated: bool,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/contabilidad/get-tax-determination
@@ -61,14 +66,23 @@ final class TaxDeterminations
      *
      * Registra (o reemplaza) la póliza del último día del mes: IVA trasladado cobrado contra IVA
      * acreditable pagado y el IVA retenido por clientes, la diferencia a IVA por pagar o IVA a
-     * favor, e isr a Pagos provisionales de ISR contra ISR por pagar. Al pagarlos, registre el
-     * retiro del banco contra esas cuentas (POST /v1/accounting/bank_movements/{id}/post). Sin IVA
-     * ni ISR contesta parameter_invalid en month; en un mes cerrado, period_closed.
+     * favor, e isr a Pagos provisionales de ISR contra ISR por pagar. Del IVA a cargo, lo que
+     * pagan saldos a favor de meses anteriores sale de IVA a favor: suggested_vat_balance, o el
+     * vat_balance_applied que mande. Con el IEPS, igual y por clase de bienes: el
+     * suggested_balance de cada una en ieps_by_class, o el balance_applied que mande. Al pagarlos,
+     * registre el retiro del banco contra esas cuentas (POST
+     * /v1/accounting/bank_movements/{id}/post). Sin IVA ni ISR contesta parameter_invalid en
+     * month; en un mes cerrado, period_closed.
      *
      * POST /v1/accounting/tax_determinations/{month}
      *
      * @param string $month
-     * @param array{issuer?: string, isr: float|int} $params
+     * @param array{
+     *     issuer?: string,
+     *     isr: float|int,
+     *     vat_balance_applied?: float|int,
+     *     ieps_by_class?: list<array{class: 'alcoholic_beverages'|'beer'|'alcohol_and_molasses'|'tobacco'|'motor_fuels'|'energy_drinks'|'flavored_drinks'|'fossil_fuels'|'pesticides'|'high_calorie_foods'|null, balance_applied: float|int}>,
+     * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     object: 'tax_determination',
@@ -79,12 +93,17 @@ final class TaxDeterminations
      *     vat_collected: float|int,
      *     vat_creditable: float|int,
      *     vat_withheld_by_customers: float|int,
+     *     vat_option_difference: float|int|null,
      *     vat: float|int,
+     *     suggested_vat_balance: float|int,
+     *     vat_balance_applied: float|int|null,
      *     ieps_collected: float|int,
      *     ieps_creditable: float|int,
      *     ieps: float|int,
+     *     ieps_by_class: list<array{class: 'alcoholic_beverages'|'beer'|'alcohol_and_molasses'|'tobacco'|'motor_fuels'|'energy_drinks'|'flavored_drinks'|'fossil_fuels'|'pesticides'|'high_calorie_foods'|null, collected: float|int, creditable: float|int, ieps: float|int, balance: float|int, suggested_balance: float|int, balance_applied: float|int|null}>,
      *     suggested_isr: float|int|null,
      *     manual_entry: string|null,
+     *     outdated: bool,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/contabilidad/create-tax-determination
@@ -114,12 +133,17 @@ final class TaxDeterminations
      *     vat_collected: float|int,
      *     vat_creditable: float|int,
      *     vat_withheld_by_customers: float|int,
+     *     vat_option_difference: float|int|null,
      *     vat: float|int,
+     *     suggested_vat_balance: float|int,
+     *     vat_balance_applied: float|int|null,
      *     ieps_collected: float|int,
      *     ieps_creditable: float|int,
      *     ieps: float|int,
+     *     ieps_by_class: list<array{class: 'alcoholic_beverages'|'beer'|'alcohol_and_molasses'|'tobacco'|'motor_fuels'|'energy_drinks'|'flavored_drinks'|'fossil_fuels'|'pesticides'|'high_calorie_foods'|null, collected: float|int, creditable: float|int, ieps: float|int, balance: float|int, suggested_balance: float|int, balance_applied: float|int|null}>,
      *     suggested_isr: float|int|null,
      *     manual_entry: string|null,
+     *     outdated: bool,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/contabilidad/delete-tax-determination

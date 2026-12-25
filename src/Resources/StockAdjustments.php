@@ -197,7 +197,8 @@ final class StockAdjustments
      * Deshacer un ajuste
      *
      * Lo que movió un ajuste aplicado regresa (status reversed), como «Deshacer» en la app. Uno
-     * que no está aplicado: 400 inventory_refused.
+     * que no está aplicado, o el de un conteo: 400 inventory_refused. Con la llave de una persona
+     * del equipo, uno que se aprobó pide su permiso de aprobar ajustes de otros.
      *
      * POST /v1/stock_adjustments/{id}/reverse
      *

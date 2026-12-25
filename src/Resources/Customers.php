@@ -154,6 +154,7 @@ final class Customers
      *     discount_percent?: float|int|null,
      *     ieps_taxpayer?: bool,
      *     credit_days?: int|null,
+     *     credit_limit?: float|int|null,
      *     quote_valid_days?: int|null,
      *     payment_terms?: string|null,
      * } $params
@@ -172,6 +173,7 @@ final class Customers
      *     foreign: array{country: string, tax_id: string|null}|null,
      *     ieps_taxpayer: bool,
      *     credit_days: int|null,
+     *     credit_limit: float|int|null,
      *     quote_valid_days: int|null,
      *     payment_terms: string|null,
      *     group: string|null,
@@ -209,7 +211,7 @@ final class Customers
      *     metadata?: array<string, mixed>,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'customer', issuer: string, tax_id: string, legal_name: string, tax_system: string, zip: string, email: string|null, use: string|null, foreign: array<string, mixed>|null, ieps_taxpayer: bool, credit_days: int|null, quote_valid_days: int|null, payment_terms: string|null, group: string|null, price_list: string|null, discount_percent: float|int|null, metadata: array<string, mixed>, created_at: string, updated_at: string|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'customer', issuer: string, tax_id: string, legal_name: string, tax_system: string, zip: string, email: string|null, use: string|null, foreign: array<string, mixed>|null, ieps_taxpayer: bool, credit_days: int|null, credit_limit: float|int|null, quote_valid_days: int|null, payment_terms: string|null, group: string|null, price_list: string|null, discount_percent: float|int|null, metadata: array<string, mixed>, created_at: string, updated_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/clientes/list-customers
      */
@@ -244,7 +246,7 @@ final class Customers
      *     metadata?: array<string, mixed>,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'customer', issuer: string, tax_id: string, legal_name: string, tax_system: string, zip: string, email: string|null, use: string|null, foreign: array<string, mixed>|null, ieps_taxpayer: bool, credit_days: int|null, quote_valid_days: int|null, payment_terms: string|null, group: string|null, price_list: string|null, discount_percent: float|int|null, metadata: array<string, mixed>, created_at: string, updated_at: string|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'customer', issuer: string, tax_id: string, legal_name: string, tax_system: string, zip: string, email: string|null, use: string|null, foreign: array<string, mixed>|null, ieps_taxpayer: bool, credit_days: int|null, credit_limit: float|int|null, quote_valid_days: int|null, payment_terms: string|null, group: string|null, price_list: string|null, discount_percent: float|int|null, metadata: array<string, mixed>, created_at: string, updated_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/clientes/search-customers
      */
@@ -277,6 +279,7 @@ final class Customers
      *     foreign: array{country: string, tax_id: string|null}|null,
      *     ieps_taxpayer: bool,
      *     credit_days: int|null,
+     *     credit_limit: float|int|null,
      *     quote_valid_days: int|null,
      *     payment_terms: string|null,
      *     group: string|null,
@@ -317,6 +320,7 @@ final class Customers
      *     discount_percent?: float|int|null,
      *     ieps_taxpayer?: bool,
      *     credit_days?: int|null,
+     *     credit_limit?: float|int|null,
      *     quote_valid_days?: int|null,
      *     payment_terms?: string|null,
      * } $params
@@ -335,6 +339,7 @@ final class Customers
      *     foreign: array{country: string, tax_id: string|null}|null,
      *     ieps_taxpayer: bool,
      *     credit_days: int|null,
+     *     credit_limit: float|int|null,
      *     quote_valid_days: int|null,
      *     payment_terms: string|null,
      *     group: string|null,
@@ -370,5 +375,64 @@ final class Customers
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('DELETE', '/v1/customers/' . rawurlencode($id), [], $options);
+    }
+
+    /**
+     * Ver la addenda de un cliente
+     *
+     * La addenda que pide en sus facturas, con sus datos fijos, como «Este cliente pide addenda»
+     * en la app. type es null si no pide ninguna.
+     *
+     * GET /v1/customers/{id}/addenda
+     *
+     * @param string $id
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'customer_addenda',
+     *     livemode: bool,
+     *     issuer: string,
+     *     customer: string,
+     *     type: string|null,
+     *     values: array<string, mixed>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/clientes/get-customer-addenda
+     */
+    public function getAddenda(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/customers/' . rawurlencode($id) . '/addenda', [], $options);
+    }
+
+    /**
+     * Guardar la addenda de un cliente
+     *
+     * Qué addenda pide y sus datos fijos (número de proveedor, GLN…), que se completan solos en
+     * las facturas de ese cliente que lleven addenda con el mismo type. POST /v1/invoices no la
+     * agrega sola: mande addenda con los datos de esa factura. type: null se la quita.
+     *
+     * POST /v1/customers/{id}/addenda
+     *
+     * @param string $id
+     * @param array{
+     *     type: 'walmart'|'soriana'|'liverpool'|'homedepot'|'chedraui'|'femsa'|'coppel'|'autozone'|'bimbo'|'mabe'|'pemex'|'cfe'|'generic'|null,
+     *     values?: array<string, mixed>,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'customer_addenda',
+     *     livemode: bool,
+     *     issuer: string,
+     *     customer: string,
+     *     type: string|null,
+     *     values: array<string, mixed>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/clientes/update-customer-addenda
+     */
+    public function updateAddenda(string $id, array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/customers/' . rawurlencode($id) . '/addenda', ['body' => $params, 'idempotent' => true], $options);
     }
 }

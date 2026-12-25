@@ -171,6 +171,9 @@ final class ErrorCode
     /** No se pudo mandar el correo; lo demás sí se hizo: el comprobante está timbrado o la cotización quedó enviada (su url funciona). Repita el envío con su ruta /send. */
     public const EMAIL_FAILED = 'email_failed';
 
+    /** Ya hay un empleado con ese RFC o ese número en el emisor. employee es su id (emp_…): úselo, o cámbielo con POST /v1/employees/{id}. */
+    public const EMPLOYEE_EXISTS = 'employee_exists';
+
     /** Ese webhook está apagado, así que no se le puede reenviar un evento. Enciéndalo con disabled: false y reenvíe. */
     public const ENDPOINT_DISABLED = 'endpoint_disabled';
 
@@ -209,6 +212,12 @@ final class ErrorCode
 
     /** El hallazgo ya no aplica: lo que lo causó cambió (status resolved). No hay nada que revisar. */
     public const FINDING_RESOLVED = 'finding_resolved';
+
+    /** La factura global no se timbró: el mensaje dice por qué. Sus tickets siguen pendientes; corrija y genérela de nuevo. */
+    public const GLOBAL_INVOICE_FAILED = 'global_invoice_failed';
+
+    /** La factura global no se puede generar: el periodo no ha terminado, no tiene tickets sin facturar, o la que quiere reintentar no está pendiente. El mensaje dice cuál. */
+    public const GLOBAL_INVOICE_INVALID = 'global_invoice_invalid';
 
     /** Idempotency-Key es de 1 a 255 caracteres ASCII, sin acentos ni ñ: el id de su pedido o un UUID. Lo que timbra o prepara un pago pide 8 o más: el mensaje dice cuántos llegaron. */
     public const IDEMPOTENCY_KEY_INVALID = 'idempotency_key_invalid';

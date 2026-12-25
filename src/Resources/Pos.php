@@ -37,7 +37,7 @@ final class Pos
      * @param array{timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     object: 'list',
-     *     data: list<array{id: string, object: 'pos_register', livemode: bool, issuer: string, name: string, preset: string, close_mode: string, kds_enabled: bool, loyalty_enabled: bool, active: bool, created_at: string}>,
+     *     data: list<array{id: string, object: 'pos_register', livemode: bool, issuer: string, name: string, preset: string, branch: string|null, warehouse: string|null, close_mode: string, cashier_pin: 'off'|'optional'|'required', payment_methods: list<string>, default_opening_cash: float|int, variance_tolerance: float|int, max_cashier_discount_pct: float|int, tips_enabled: bool, split_payments_enabled: bool, free_items_enabled: bool, line_discounts_enabled: bool, global_discounts_enabled: bool, credit_sales_enabled: bool, layaways_enabled: bool, offline_enabled: bool, kds_enabled: bool, loyalty_enabled: bool, active: bool, created_at: string}>,
      *     has_more: bool,
      *     url: string,
      * }
@@ -48,6 +48,149 @@ final class Pos
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('GET', '/v1/pos/registers', ['query' => $params], $options);
+    }
+
+    /**
+     * Crear una caja
+     *
+     * Como «Configurar caja»: una caja del emisor con su giro, sucursal, almacén, formas de pago y
+     * reglas. Lo que no se manda queda como en su giro. La llave necesita ser de un administrador
+     * o supervisor. Corte ciego, NIP de cajero, fiado, apartados, cocina y cobro sin internet, y
+     * más de una caja, vienen con el complemento Punto de venta: sin él, `403`
+     * `feature_not_in_plan`.
+     *
+     * POST /v1/pos/registers
+     *
+     * @param array{
+     *     issuer?: string,
+     *     name: string,
+     *     preset?: 'retail'|'restaurant'|'boutique'|'services'|'wholesale',
+     *     branch?: string|null,
+     *     warehouse?: string|null,
+     *     close_mode?: 'open'|'blind_reveal'|'blind_strict',
+     *     cashier_pin?: 'off'|'optional'|'required',
+     *     payment_methods?: list<'28'|'01'|'04'|'03'|'08'|'store_credit'|'credit'|'online_qr'>,
+     *     default_opening_cash?: float|int,
+     *     variance_tolerance?: float|int,
+     *     max_cashier_discount_pct?: float|int,
+     *     tips_enabled?: bool,
+     *     split_payments_enabled?: bool,
+     *     free_items_enabled?: bool,
+     *     line_discounts_enabled?: bool,
+     *     global_discounts_enabled?: bool,
+     *     credit_sales_enabled?: bool,
+     *     layaways_enabled?: bool,
+     *     offline_enabled?: bool,
+     *     kds_enabled?: bool,
+     *     active?: bool,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     object: 'pos_register',
+     *     livemode: bool,
+     *     issuer: string,
+     *     name: string,
+     *     preset: string,
+     *     branch: string|null,
+     *     warehouse: string|null,
+     *     close_mode: string,
+     *     cashier_pin: 'off'|'optional'|'required',
+     *     payment_methods: list<string>,
+     *     default_opening_cash: float|int,
+     *     variance_tolerance: float|int,
+     *     max_cashier_discount_pct: float|int,
+     *     tips_enabled: bool,
+     *     split_payments_enabled: bool,
+     *     free_items_enabled: bool,
+     *     line_discounts_enabled: bool,
+     *     global_discounts_enabled: bool,
+     *     credit_sales_enabled: bool,
+     *     layaways_enabled: bool,
+     *     offline_enabled: bool,
+     *     kds_enabled: bool,
+     *     loyalty_enabled: bool,
+     *     active: bool,
+     *     created_at: string,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/punto-de-venta/create-pos-register
+     */
+    public function createRegister(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/pos/registers', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Configurar una caja
+     *
+     * Cambia solo lo que mande: por ejemplo `tips_enabled: true` para aceptar propinas,
+     * `offline_enabled: true` para mandar ventas con su `sold_at`, o `active: false` para
+     * desactivarla (sus cortes y ventas se conservan).
+     *
+     * POST /v1/pos/registers/{id}
+     *
+     * @param string $id
+     * @param array{
+     *     issuer?: string,
+     *     name?: string,
+     *     preset?: 'retail'|'restaurant'|'boutique'|'services'|'wholesale',
+     *     branch?: string|null,
+     *     warehouse?: string|null,
+     *     close_mode?: 'open'|'blind_reveal'|'blind_strict',
+     *     cashier_pin?: 'off'|'optional'|'required',
+     *     payment_methods?: list<'28'|'01'|'04'|'03'|'08'|'store_credit'|'credit'|'online_qr'>,
+     *     default_opening_cash?: float|int,
+     *     variance_tolerance?: float|int,
+     *     max_cashier_discount_pct?: float|int,
+     *     tips_enabled?: bool,
+     *     split_payments_enabled?: bool,
+     *     free_items_enabled?: bool,
+     *     line_discounts_enabled?: bool,
+     *     global_discounts_enabled?: bool,
+     *     credit_sales_enabled?: bool,
+     *     layaways_enabled?: bool,
+     *     offline_enabled?: bool,
+     *     kds_enabled?: bool,
+     *     active?: bool,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     object: 'pos_register',
+     *     livemode: bool,
+     *     issuer: string,
+     *     name: string,
+     *     preset: string,
+     *     branch: string|null,
+     *     warehouse: string|null,
+     *     close_mode: string,
+     *     cashier_pin: 'off'|'optional'|'required',
+     *     payment_methods: list<string>,
+     *     default_opening_cash: float|int,
+     *     variance_tolerance: float|int,
+     *     max_cashier_discount_pct: float|int,
+     *     tips_enabled: bool,
+     *     split_payments_enabled: bool,
+     *     free_items_enabled: bool,
+     *     line_discounts_enabled: bool,
+     *     global_discounts_enabled: bool,
+     *     credit_sales_enabled: bool,
+     *     layaways_enabled: bool,
+     *     offline_enabled: bool,
+     *     kds_enabled: bool,
+     *     loyalty_enabled: bool,
+     *     active: bool,
+     *     created_at: string,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/punto-de-venta/update-pos-register
+     */
+    public function updateRegister(string $id, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/pos/registers/' . rawurlencode($id), ['body' => $params, 'idempotent' => true], $options);
     }
 
     /**
@@ -169,7 +312,7 @@ final class Pos
      * @param string $id
      * @param array{
      *     issuer?: string,
-     *     items: list<array{product_id?: int, description?: string, quantity: float|int, unit_price?: float|int, price_includes_tax?: bool, product_key?: string, unit_key?: string, iva?: '0'|'0.16'|'0.08'|'exento', discount_pct?: float|int, discount_amount?: float|int, variant_id?: string, modifier_option_ids?: list<string>, note?: string}>,
+     *     items: list<array{product?: string, product_id?: int, description?: string, quantity: float|int, unit_price?: float|int, price_includes_tax?: bool, product_key?: string, unit_key?: string, iva?: '0'|'0.16'|'0.08'|'exento', local_taxes?: list<array{retention: bool, name: string, rate: float|int}>, ieps?: float|int|null, ieps_factor?: 'Tasa'|'Cuota', discount_pct?: float|int, discount_amount?: float|int, variant_id?: string, modifier_option_ids?: list<string>, note?: string}>,
      *     payments: list<array{method: '28'|'01'|'03'|'04'|'08'|'store_credit'|'credit', amount: float|int, reference?: string, store_credit_code?: string, card_last4?: string, auth_code?: string}>,
      *     global_discount?: array{kind: 'percent'|'amount', value: float|int},
      *     customer_tax_id?: string,
@@ -179,6 +322,7 @@ final class Pos
      *     coupon_code?: string,
      *     loyalty_account_id?: string,
      *     loyalty_redeem_points?: int,
+     *     sold_at?: string,
      *     receipt_email?: string,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
@@ -196,7 +340,7 @@ final class Pos
      *     customer_tax_id: string|null,
      *     customer_name: string|null,
      *     customer_email: string|null,
-     *     lines: list<array{line_index: int, product_id: int|null, description: string, product_key: string, unit_key: string, quantity: float|int, unit_price: float|int, discount: float|int, subtotal: float|int, iva: float|int, ieps: float|int, total: float|int}>,
+     *     lines: list<array{line_index: int, product: string|null, product_id: int|null, description: string, product_key: string, unit_key: string, quantity: float|int, unit_price: float|int, discount: float|int, subtotal: float|int, iva: float|int, ieps: float|int, total: float|int}>,
      *     subtotal: float|int,
      *     discount_total: float|int,
      *     ieps_total: float|int,
@@ -246,7 +390,7 @@ final class Pos
      *     issuer: string,
      *     session_id: string,
      *     ticket_id: string,
-     *     items: list<array{line_index: int, product_id: int|null, description: string, quantity: float|int, refund_total: float|int, disposition: 'restock'|'merma'}>,
+     *     items: list<array{line_index: int, product: string|null, product_id: int|null, description: string, quantity: float|int, refund_total: float|int, disposition: 'restock'|'merma'}>,
      *     refund_method: string,
      *     refund_amount: float|int,
      *     store_credit_code: string|null,

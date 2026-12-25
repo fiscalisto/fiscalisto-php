@@ -111,7 +111,8 @@ final class ClimateSurveys
      * La encuesta con sus resultados: con la NOM-035, la calificación final y la de cada categoría
      * y dominio con su nivel de riesgo según las tablas de la norma, y si pide un Programa de
      * intervención (de medio para arriba, numeral 8.3); con la de clima, cada pregunta y el eNPS.
-     * Los resultados se muestran desde 5 respuestas (hidden true antes), y los departamentos con
+     * Los resultados se muestran cuando la encuesta cierra (POST /v1/climate_surveys/{id}/close, o
+     * al pasar closes_on) y tiene 5 respuestas o más (hidden true antes), y los departamentos con
      * menos se dejan fuera, para que no se distinga lo que contestó cada quien. invites dice a
      * quién se le pidió y si ya contestó, no qué.
      *
@@ -374,7 +375,8 @@ final class ClimateSurveys
      *
      * Quienes contestaron «Sí» en la Guía I, con su nombre, porque el patrón debe canalizar a
      * quien lo requiera para su atención (numeral 5.5), y si requiere valoración clínica según la
-     * guía. Es lo único de una encuesta que lleva nombre.
+     * guía. Es lo único de una encuesta que lleva nombre: pide que quien creó la llave pueda
+     * editar Nómina.
      *
      * GET /v1/climate_surveys/{id}/traumatic_events
      *

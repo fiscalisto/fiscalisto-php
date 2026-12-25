@@ -40,6 +40,7 @@ final class FxRevaluations
      *     documents: list<array{uuid: string, direction: 'issued'|'received', tax_id: string, name: string, series_folio: string|null, date: string, currency: string, balance: float|int, booked_rate: float|int}>,
      *     bank_accounts: list<array{name: string, currency: string, statement_balance: float|int|null, statement_date: string|null, book_balance: float|int}>,
      *     manual_entry: string|null,
+     *     outdated: bool,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/contabilidad/get-fx-revaluation
@@ -75,6 +76,7 @@ final class FxRevaluations
      *     documents: list<array{uuid: string, direction: 'issued'|'received', tax_id: string, name: string, series_folio: string|null, date: string, currency: string, balance: float|int, booked_rate: float|int}>,
      *     bank_accounts: list<array{name: string, currency: string, statement_balance: float|int|null, statement_date: string|null, book_balance: float|int}>,
      *     manual_entry: string|null,
+     *     outdated: bool,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/contabilidad/create-fx-revaluation
@@ -106,6 +108,7 @@ final class FxRevaluations
      *     documents: list<array{uuid: string, direction: 'issued'|'received', tax_id: string, name: string, series_folio: string|null, date: string, currency: string, balance: float|int, booked_rate: float|int}>,
      *     bank_accounts: list<array{name: string, currency: string, statement_balance: float|int|null, statement_date: string|null, book_balance: float|int}>,
      *     manual_entry: string|null,
+     *     outdated: bool,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/contabilidad/delete-fx-revaluation

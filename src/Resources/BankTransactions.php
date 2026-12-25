@@ -20,19 +20,20 @@ final class BankTransactions
     }
 
     /**
-     * Mandar depósitos
+     * Mandar movimientos de banco
      *
-     * Los depósitos de la cuenta del emisor (de la API de su banco o de un estado de cuenta),
-     * hasta 1,000 por solicitud. Uno que ya mandó (mismo día, monto, referencia y concepto) se
-     * omite, así que puede mandar periodos que se enciman. Cada uno trae suggested_match: las
-     * facturas que parece pagar.
+     * Los depósitos (y, con direction withdrawal, los retiros) de la cuenta del emisor (de la API
+     * de su banco o de un estado de cuenta), hasta 1,000 por solicitud. Uno que ya mandó (mismo
+     * día, monto, referencia y concepto) se omite, así que puede mandar periodos que se enciman.
+     * Cada depósito trae suggested_match: las facturas que parece pagar. Los retiros van a los
+     * movimientos de banco de la contabilidad (GET /v1/accounting/bank_movements).
      *
      * POST /v1/bank_transactions
      *
      * @param array{
      *     issuer?: string,
      *     account?: string,
-     *     transactions: list<array{date: string, amount: float|int, description: string, reference?: string, payer_tax_id?: string}>,
+     *     transactions: list<array{date: string, amount: float|int, direction?: 'deposit'|'withdrawal', description: string, reference?: string, payer_tax_id?: string}>,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
      * @return array{
@@ -41,6 +42,9 @@ final class BankTransactions
      *     issuer: string,
      *     added: int,
      *     duplicates: int,
+     *     withdrawals_added: int,
+     *     withdrawals_duplicates: int,
+     *     withdrawals: list<string>,
      *     data: list<array{id: string, livemode: bool, object: 'bank_transaction', issuer: string, date: string, amount: float|int, description: string, reference: string|null, account: string|null, payer_tax_id: string|null, status: 'open'|'matched'|'classified', classification: 'venta'|'prestamo'|'traspaso'|'devolucion'|'intereses'|null, note: string|null, invoices: list<string>, payment: string|null, suggested_match: array<string, mixed>|null, created_at: string|null}>,
      * }
      * @throws FiscalistoException

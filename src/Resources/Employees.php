@@ -125,7 +125,8 @@ final class Employees
     /**
      * Listar empleados
      *
-     * Los empleados del emisor, los más recientes primero.
+     * Los empleados del emisor, los más recientes primero. Con tax_id, curp o number, el que los
+     * tiene.
      *
      * GET /v1/employees
      *
@@ -133,6 +134,9 @@ final class Employees
      *     limit?: int,
      *     starting_after?: string,
      *     issuer?: string,
+     *     tax_id?: string,
+     *     curp?: string,
+     *     number?: string,
      *     employer_registration?: string,
      *     'created[gte]'?: string,
      *     'created[gt]'?: string,
@@ -149,6 +153,47 @@ final class Employees
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->list('/v1/employees', $params, $options);
+    }
+
+    /**
+     * Importar empleados
+     *
+     * Hasta 500 empleados en una solicitud, como «Importar empleados» en Nómina › Empleados de la
+     * app. Reconoce a cada uno por su RFC o su CURP: a quien ya existe lo deja como está o, con
+     * update_existing, le cambia los campos que mande; repetir la importación no duplica a nadie.
+     * Un campo mal escrito contesta 400 y no guarda a ninguno; lo que falla al guardar (un NSS
+     * inválido, un número de empleado repetido) queda en error de ese empleado y los demás se
+     * guardan. Un registro patronal nuevo se agrega a los del emisor. Por omisión no deja altas
+     * por presentar ante el IMSS.
+     *
+     * POST /v1/employee_imports
+     *
+     * @param array{
+     *     issuer?: string,
+     *     employees: list<array{name: string, tax_id: string, curp: string, social_security_number: string, zip: string, email?: string|null, start_date: string, daily_salary: float|int, integrated_daily_salary: float|int, aguinaldo_days?: float|int, vacation_premium?: float|int, pantry_vouchers?: float|int, savings_fund_rate?: float|int, contract_type?: '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08', workday_type?: string, periodicity?: string, risk_class?: string, state: string, border_zone?: bool, unionized?: bool, department?: string|null, position?: string|null, clabe?: string|null, given_names?: string|null, first_surname?: string|null, second_surname?: string|null, imss_worker_type?: '1'|'2'|'3'|'4', imss_salary_type?: '0'|'1'|'2', imss_reduced_week?: '0'|'1'|'2'|'3'|'4'|'5'|'6', family_medicine_unit?: string|null, employer_registration?: string|null, metadata?: array<string, mixed>, number?: string, vacation_balance_days?: float|int, record_imss_alta?: bool}>,
+     *     update_existing?: bool,
+     *     record_imss_alta?: bool,
+     *     vacation_as_of?: string,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'employee_import',
+     *     livemode: bool,
+     *     issuer: string,
+     *     created: int,
+     *     updated: int,
+     *     skipped: int,
+     *     failed: int,
+     *     vacation_balances_saved: int,
+     *     employees: list<array{index: int, tax_id: string, status: 'created'|'updated'|'skipped'|'failed', employee: string|null, error: string|null}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/nomina/create-employee-import
+     */
+    public function bulkImport(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/employee_imports', ['body' => $params, 'idempotent' => true], $options);
     }
 
     /**

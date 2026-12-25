@@ -58,9 +58,10 @@ final class CostOfSales
      * Registra (o reemplaza) la póliza del último día del mes en el sistema de inventarios
      * periódico: Inventario queda en ending_inventory, las compras (502) y sus devoluciones (503)
      * se cancelan y la diferencia va a Costo de ventas (501.01): inventario inicial + compras
-     * netas − inventario final, el costo de lo vendido que se deduce (LISR arts. 25-II y 39). Sin
-     * compras ni cambio de inventario contesta parameter_invalid en month; en un mes cerrado,
-     * period_closed.
+     * netas − inventario final, lo que deduce una persona moral del régimen general (LISR arts.
+     * 25-II y 39); personas físicas con actividad empresarial y personas morales en RESICO deducen
+     * las compras al pagarlas (arts. 103-II y 208-II). Sin compras ni cambio de inventario
+     * contesta parameter_invalid en month; en un mes cerrado, period_closed.
      *
      * POST /v1/accounting/cost_of_sales/{month}
      *

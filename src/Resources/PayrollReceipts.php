@@ -22,14 +22,14 @@ final class PayrollReceipts
      * Timbrar un recibo de nómina
      *
      * Nómina ordinaria (Nómina 1.2): Fiscalisto calcula sueldo, ISR con subsidio al empleo e IMSS
-     * del empleado y el periodo, con sus incidencias (incidents: horas extra, domingos, vacaciones
-     * y premios), como la app: el aguinaldo, la PTU y los finiquitos los calcula POST
-     * /v1/payroll_receipts/extraordinary; comisiones, Infonavit o préstamos los calcula su sistema
-     * y se timbran con POST /v1/payroll_receipts/external (pedirlos aquí contesta
-     * payroll_calculation_unsupported). Revise antes el recibo con POST
-     * /v1/payroll_receipts/preview y mande su confirmation_token: así solo se timbra el recibo que
-     * revisó (si cambió, 409 payroll_calculation_changed). Queda como factura tipo N (GET
-     * /v1/invoices/{id}). El emisor necesita employer_registration.
+     * del empleado y el periodo, con sus incidencias (incidents: horas extra, domingos,
+     * vacaciones, comisiones y premios), como la app: el aguinaldo, la PTU y los finiquitos los
+     * calcula POST /v1/payroll_receipts/extraordinary; jubilaciones, asimilados a salarios o
+     * separaciones con otras reglas los calcula su sistema y se timbran con POST
+     * /v1/payroll_receipts/external (pedirlos aquí contesta payroll_calculation_unsupported).
+     * Revise antes el recibo con POST /v1/payroll_receipts/preview y mande su confirmation_token:
+     * así solo se timbra el recibo que revisó (si cambió, 409 payroll_calculation_changed). Queda
+     * como factura tipo N (GET /v1/invoices/{id}). El emisor necesita employer_registration.
      *
      * POST /v1/payroll_receipts
      *
@@ -154,6 +154,48 @@ final class PayrollReceipts
     }
 
     /**
+     * Repartir la PTU
+     *
+     * Lo que le toca a cada empleado de la PTU de un año, como Nómina › Aguinaldo, PTU y
+     * finiquitos en la app: la mitad según los días trabajados y la otra mitad según el salario
+     * (LFT art. 123), con el tope de tres meses de salario o del promedio de los últimos tres años
+     * (art. 127 fr. VIII). Los días y el salario salen de los recibos timbrados del año y, para lo
+     * que no tenga recibo, de sus días con el salario de hoy; corríjalos en employees. No guarda
+     * ni timbra nada: mande cada ptu_amount a POST /v1/payroll_receipts/extraordinary con kind
+     * ptu.
+     *
+     * POST /v1/payroll/ptu_distribution
+     *
+     * @param array{
+     *     issuer?: string,
+     *     amount: float|int,
+     *     year?: int,
+     *     payment_date?: string,
+     *     one_month_cap?: bool,
+     *     employees?: list<array{employee: string, days_worked?: float|int, salary?: float|int, excluded?: bool, trust?: bool, temporary?: bool, average_ptu?: float|int}>,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'ptu_distribution',
+     *     livemode: bool,
+     *     issuer: string,
+     *     year: int,
+     *     payment_date: string,
+     *     amount: float|int,
+     *     distributed: float|int,
+     *     remaining: float|int,
+     *     employees: list<array{employee: string, number: string, name: string, participates: bool, days_worked: float|int, disability_days: float|int, salary: float|int, by_days: float|int, by_salary: float|int, cap: float|int|null, ptu_amount: float|int, confirm_contract: bool}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/nomina/distribute-ptu
+     */
+    public function distributePtu(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/payroll/ptu_distribution', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
      * Calcular un recibo sin timbrar
      *
      * El recibo como se timbraría (percepciones con sus incidencias, ISR con el subsidio para el
@@ -226,10 +268,11 @@ final class PayrollReceipts
      *     days_worked?: float|int,
      *     ptu_amount?: float|int,
      *     isr_method?: 'lower'|'art96'|'art174',
-     *     exit_reason?: 'resignation'|'dismissal'|'justified_dismissal'|'worker_rescission'|'death',
+     *     exit_reason?: 'resignation'|'dismissal'|'justified_dismissal'|'worker_rescission'|'business_closure'|'workforce_reduction'|'disability'|'death',
      *     twenty_days_per_year?: bool,
      *     vacation_days_taken?: float|int,
      *     vacation_days_owed?: float|int,
+     *     daily_commissions?: float|int,
      *     send_email?: bool,
      *     metadata?: array<string, mixed>,
      *     confirmation_token?: string,
@@ -314,10 +357,11 @@ final class PayrollReceipts
      *     days_worked?: float|int,
      *     ptu_amount?: float|int,
      *     isr_method?: 'lower'|'art96'|'art174',
-     *     exit_reason?: 'resignation'|'dismissal'|'justified_dismissal'|'worker_rescission'|'death',
+     *     exit_reason?: 'resignation'|'dismissal'|'justified_dismissal'|'worker_rescission'|'business_closure'|'workforce_reduction'|'disability'|'death',
      *     twenty_days_per_year?: bool,
      *     vacation_days_taken?: float|int,
      *     vacation_days_owed?: float|int,
+     *     daily_commissions?: float|int,
      *     send_email?: bool,
      *     metadata?: array<string, mixed>,
      *     end_date?: string,
@@ -328,6 +372,7 @@ final class PayrollReceipts
      *     calculation: 'extraordinary',
      *     confirmation_token: string,
      *     simulation: bool,
+     *     warnings: list<array{code: 'payroll_rates_pending', message: string}>,
      *     employee: string,
      *     kind: 'aguinaldo'|'ptu'|'finiquito',
      *     period: array{start: string, end: string, payment_date: string},

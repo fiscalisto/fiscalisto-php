@@ -52,6 +52,7 @@ final class Exports
      *     direction: 'issued'|'received',
      *     from: string|null,
      *     to: string|null,
+     *     materiality_supplier: string|null,
      *     type: 'I'|'E'|'P'|'T'|'N'|null,
      *     status: 'processing'|'completed'|'failed'|'expired',
      *     invoice_count: float|int,
@@ -87,7 +88,7 @@ final class Exports
      *     'created[lt]'?: string,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, object: 'export', livemode: bool, issuer: string, format: 'zip'|'xlsx', files: 'xml'|'pdf'|'xml_and_pdf'|null, direction: 'issued'|'received', from: string|null, to: string|null, type: 'I'|'E'|'P'|'T'|'N'|null, status: 'processing'|'completed'|'failed'|'expired', invoice_count: float|int, size_bytes: float|int|null, error: string|null, created_at: string|null, completed_at: string|null, expires_at: string|null}>
+     * @return Collection<array{id: string, object: 'export', livemode: bool, issuer: string, format: 'zip'|'xlsx', files: 'xml'|'pdf'|'xml_and_pdf'|null, direction: 'issued'|'received', from: string|null, to: string|null, materiality_supplier: string|null, type: 'I'|'E'|'P'|'T'|'N'|null, status: 'processing'|'completed'|'failed'|'expired', invoice_count: float|int, size_bytes: float|int|null, error: string|null, created_at: string|null, completed_at: string|null, expires_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/exportaciones/list-exports
      */
@@ -117,6 +118,7 @@ final class Exports
      *     direction: 'issued'|'received',
      *     from: string|null,
      *     to: string|null,
+     *     materiality_supplier: string|null,
      *     type: 'I'|'E'|'P'|'T'|'N'|null,
      *     status: 'processing'|'completed'|'failed'|'expired',
      *     invoice_count: float|int,

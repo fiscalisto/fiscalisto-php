@@ -454,7 +454,8 @@ final class ReviewCycles
      *
      * Su calificación por competencia y por tipo de evaluador, y los comentarios. Compañeros y
      * personas a su cargo se promedian juntos y nunca llevan nombre; con menos respuestas que
-     * rules.anonymous_min no cuentan ni se muestran.
+     * rules.anonymous_min no cuentan ni se muestran, y con el ciclo abierto tampoco mientras falte
+     * alguno por contestar (relations[].hidden).
      *
      * GET /v1/review_cycles/{id}/results/{employee}
      *

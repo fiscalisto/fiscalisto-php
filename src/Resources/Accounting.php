@@ -527,6 +527,37 @@ final class Accounting
     }
 
     /**
+     * Importar un catálogo de cuentas
+     *
+     * Las cuentas de su catálogo de una vez, hasta 5,000 por solicitud, como «Importar
+     * contabilidad» › Catálogo de cuentas en la app. Una que ya existe o no es válida se omite y
+     * dice por qué; las demás se agregan. data trae cada una en el orden en que la mandó.
+     *
+     * POST /v1/accounting/account_imports
+     *
+     * @param array{
+     *     issuer?: string,
+     *     accounts: list<array{number: string, name: string, grouping_code: string}>,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'ledger_account_import',
+     *     livemode: bool,
+     *     issuer: string,
+     *     added: int,
+     *     skipped: int,
+     *     data: list<array{number: string, status: 'added'|'skipped', reason: string|null}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/import-ledger-accounts
+     */
+    public function importAccounts(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/accounting/account_imports', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
      * Cambiar una cuenta del catálogo
      *
      * Cambia el nombre, el número o el código agrupador de una cuenta, como «Editar» en Catálogo

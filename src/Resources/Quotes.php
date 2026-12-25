@@ -32,7 +32,8 @@ final class Quotes
      * @param array{
      *     issuer?: string,
      *     customer: string|array{tax_id: string, legal_name: string, tax_system?: string, zip?: string, email?: string|null, foreign?: array{country: string, tax_id?: string}, ieps_taxpayer?: bool}|array{name: string, email?: string},
-     *     items: list<array{product?: string, description?: string, product_key?: string, unit_key?: string, unit_name?: string|null, sku?: string|null, quantity?: float|int, unit_price?: float|int, discount?: float|int, taxability?: '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08', iva?: '0'|'0.16'|'0.08'|'exento', ieps?: float|int, ieps_factor?: 'Tasa'|'Cuota', ieps_units?: float|int, iva_retention?: float|int, isr_retention?: float|int, predial?: list<string>, pedimentos?: list<string>, third_party?: array{tax_id: string, name: string, tax_system: string, zip: string}, iedu?: array{student_name: string, curp: string, level: 'Preescolar'|'Primaria'|'Secundaria'|'Profesional técnico'|'Bachillerato o su equivalente', rvoe: string, payer_tax_id?: string|null}, used_vehicle?: array{purchase_amount: float|int, sale_amount: float|int, vehicle_key: string, make: string, type: string, model: string, engine_number?: string, serial_number?: string, niv?: string, guide_value: float|int, customs?: list<array<string, mixed>>}, hydrocarbon?: array{permit_type: string, permit_number: string, subproduct: string}, addenda?: array<string, mixed>}>,
+     *     items: list<array{product?: string, description?: string, product_key?: string, unit_key?: string, unit_name?: string|null, sku?: string|null, quantity?: float|int, unit_price?: float|int, discount?: float|int, taxability?: '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08', iva?: '0'|'0.16'|'0.08'|'exento', ieps?: float|int, ieps_factor?: 'Tasa'|'Cuota', ieps_units?: float|int, iva_retention?: float|int, isr_retention?: float|int, predial?: list<string>, pedimentos?: list<string>, third_party?: array{tax_id: string, name: string, tax_system: string, zip: string}, iedu?: array{student_name: string, curp: string, level: 'Preescolar'|'Primaria'|'Secundaria'|'Profesional técnico'|'Bachillerato o su equivalente', rvoe: string, payer_tax_id?: string|null}, used_vehicle?: array{purchase_amount: float|int, sale_amount: float|int, vehicle_key: string, make: string, type: string, model: string, engine_number?: string, serial_number?: string, niv?: string, guide_value: float|int, customs?: list<array<string, mixed>>}, hydrocarbon?: array{permit_type: string, permit_number: string, subproduct: string}, addenda?: array<string, mixed>, price_includes_tax?: bool}>,
+     *     use_price_list?: bool,
      *     currency?: string,
      *     exchange_rate?: float|int,
      *     payment_form?: string,
@@ -41,6 +42,7 @@ final class Quotes
      *     use?: string,
      *     notes?: string,
      *     metadata?: array<string, mixed>,
+     *     branch?: string|null,
      *     valid_until?: string,
      *     terms?: string,
      *     auto_invoice?: bool,
@@ -56,6 +58,7 @@ final class Quotes
      *     status: 'draft'|'sent'|'viewed'|'accepted'|'rejected'|'withdrawn'|'expired'|'invoiced',
      *     url: string|null,
      *     customer: array{tax_id: string|null, name: string|null, email: string|null, catalog_id: string|null},
+     *     branch: string|null,
      *     currency: string,
      *     items: list<array{description: string, product_key: string, quantity?: float|int, unit_key?: string, unit_price: float|int}>,
      *     total: float|int|null,
@@ -102,7 +105,7 @@ final class Quotes
      *     metadata?: array<string, mixed>,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'quote', issuer: string, number: string, version: int, status: 'draft'|'sent'|'viewed'|'accepted'|'rejected'|'withdrawn'|'expired'|'invoiced', url: string|null, customer: array<string, mixed>, currency: string, items: list<array<string, mixed>>, total: float|int|null, valid_until: string, terms: string|null, notes: string|null, auto_invoice: bool, remind: bool, reminded_at: string|null, customer_comment: string|null, sent_at: string|null, viewed_at: string|null, decided_at: string|null, decided_by: 'customer'|'user'|null, invoice: string|null, metadata: array<string, mixed>, created_at: string|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'quote', issuer: string, number: string, version: int, status: 'draft'|'sent'|'viewed'|'accepted'|'rejected'|'withdrawn'|'expired'|'invoiced', url: string|null, customer: array<string, mixed>, branch: string|null, currency: string, items: list<array<string, mixed>>, total: float|int|null, valid_until: string, terms: string|null, notes: string|null, auto_invoice: bool, remind: bool, reminded_at: string|null, customer_comment: string|null, sent_at: string|null, viewed_at: string|null, decided_at: string|null, decided_by: 'customer'|'user'|null, invoice: string|null, metadata: array<string, mixed>, created_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/cotizaciones/list-quotes
      */
@@ -131,6 +134,7 @@ final class Quotes
      *     status: 'draft'|'sent'|'viewed'|'accepted'|'rejected'|'withdrawn'|'expired'|'invoiced',
      *     url: string|null,
      *     customer: array{tax_id: string|null, name: string|null, email: string|null, catalog_id: string|null},
+     *     branch: string|null,
      *     currency: string,
      *     items: list<array{description: string, product_key: string, quantity?: float|int, unit_key?: string, unit_price: float|int}>,
      *     total: float|int|null,
@@ -171,7 +175,8 @@ final class Quotes
      * @param string $id
      * @param array{
      *     customer?: string|array{tax_id: string, legal_name: string, tax_system?: string, zip?: string, email?: string|null, foreign?: array{country: string, tax_id?: string}, ieps_taxpayer?: bool}|array{name: string, email?: string},
-     *     items?: list<array{product?: string, description?: string, product_key?: string, unit_key?: string, unit_name?: string|null, sku?: string|null, quantity?: float|int, unit_price?: float|int, discount?: float|int, taxability?: '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08', iva?: '0'|'0.16'|'0.08'|'exento', ieps?: float|int, ieps_factor?: 'Tasa'|'Cuota', ieps_units?: float|int, iva_retention?: float|int, isr_retention?: float|int, predial?: list<string>, pedimentos?: list<string>, third_party?: array{tax_id: string, name: string, tax_system: string, zip: string}, iedu?: array{student_name: string, curp: string, level: 'Preescolar'|'Primaria'|'Secundaria'|'Profesional técnico'|'Bachillerato o su equivalente', rvoe: string, payer_tax_id?: string|null}, used_vehicle?: array{purchase_amount: float|int, sale_amount: float|int, vehicle_key: string, make: string, type: string, model: string, engine_number?: string, serial_number?: string, niv?: string, guide_value: float|int, customs?: list<array<string, mixed>>}, hydrocarbon?: array{permit_type: string, permit_number: string, subproduct: string}, addenda?: array<string, mixed>}>,
+     *     items?: list<array{product?: string, description?: string, product_key?: string, unit_key?: string, unit_name?: string|null, sku?: string|null, quantity?: float|int, unit_price?: float|int, discount?: float|int, taxability?: '01'|'02'|'03'|'04'|'05'|'06'|'07'|'08', iva?: '0'|'0.16'|'0.08'|'exento', ieps?: float|int, ieps_factor?: 'Tasa'|'Cuota', ieps_units?: float|int, iva_retention?: float|int, isr_retention?: float|int, predial?: list<string>, pedimentos?: list<string>, third_party?: array{tax_id: string, name: string, tax_system: string, zip: string}, iedu?: array{student_name: string, curp: string, level: 'Preescolar'|'Primaria'|'Secundaria'|'Profesional técnico'|'Bachillerato o su equivalente', rvoe: string, payer_tax_id?: string|null}, used_vehicle?: array{purchase_amount: float|int, sale_amount: float|int, vehicle_key: string, make: string, type: string, model: string, engine_number?: string, serial_number?: string, niv?: string, guide_value: float|int, customs?: list<array<string, mixed>>}, hydrocarbon?: array{permit_type: string, permit_number: string, subproduct: string}, addenda?: array<string, mixed>, price_includes_tax?: bool}>,
+     *     use_price_list?: bool,
      *     currency?: string,
      *     exchange_rate?: float|int,
      *     payment_form?: string,
@@ -181,6 +186,7 @@ final class Quotes
      *     notes?: string,
      *     valid_until?: string,
      *     terms?: string,
+     *     branch?: string|null,
      *     metadata?: array<string, mixed>|null,
      * } $params
      * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
@@ -194,6 +200,7 @@ final class Quotes
      *     status: 'draft'|'sent'|'viewed'|'accepted'|'rejected'|'withdrawn'|'expired'|'invoiced',
      *     url: string|null,
      *     customer: array{tax_id: string|null, name: string|null, email: string|null, catalog_id: string|null},
+     *     branch: string|null,
      *     currency: string,
      *     items: list<array{description: string, product_key: string, quantity?: float|int, unit_key?: string, unit_price: float|int}>,
      *     total: float|int|null,
@@ -270,6 +277,7 @@ final class Quotes
      *     status: 'draft'|'sent'|'viewed'|'accepted'|'rejected'|'withdrawn'|'expired'|'invoiced',
      *     url: string|null,
      *     customer: array{tax_id: string|null, name: string|null, email: string|null, catalog_id: string|null},
+     *     branch: string|null,
      *     currency: string,
      *     items: list<array{description: string, product_key: string, quantity?: float|int, unit_key?: string, unit_price: float|int}>,
      *     total: float|int|null,
@@ -317,6 +325,7 @@ final class Quotes
      *     status: 'draft'|'sent'|'viewed'|'accepted'|'rejected'|'withdrawn'|'expired'|'invoiced',
      *     url: string|null,
      *     customer: array{tax_id: string|null, name: string|null, email: string|null, catalog_id: string|null},
+     *     branch: string|null,
      *     currency: string,
      *     items: list<array{description: string, product_key: string, quantity?: float|int, unit_key?: string, unit_price: float|int}>,
      *     total: float|int|null,
@@ -367,6 +376,7 @@ final class Quotes
      *     status: 'draft'|'sent'|'viewed'|'accepted'|'rejected'|'withdrawn'|'expired'|'invoiced',
      *     url: string|null,
      *     customer: array{tax_id: string|null, name: string|null, email: string|null, catalog_id: string|null},
+     *     branch: string|null,
      *     currency: string,
      *     items: list<array{description: string, product_key: string, quantity?: float|int, unit_key?: string, unit_price: float|int}>,
      *     total: float|int|null,
@@ -416,6 +426,7 @@ final class Quotes
      *     status: 'draft'|'sent'|'viewed'|'accepted'|'rejected'|'withdrawn'|'expired'|'invoiced',
      *     url: string|null,
      *     customer: array{tax_id: string|null, name: string|null, email: string|null, catalog_id: string|null},
+     *     branch: string|null,
      *     currency: string,
      *     items: list<array{description: string, product_key: string, quantity?: float|int, unit_key?: string, unit_price: float|int}>,
      *     total: float|int|null,

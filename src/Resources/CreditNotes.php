@@ -98,4 +98,64 @@ final class CreditNotes
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('POST', '/v1/credit_notes', ['body' => $params, 'idempotent' => true], $options);
     }
+
+    /**
+     * Ver la devolución de una nota en el inventario
+     *
+     * Lo que una nota relacionada 03 regresa: cada producto con existencias, cuántas unidades dice
+     * la nota y cuántas ya entraron al almacén. Es Compras y gastos › Por recibir de la app. Una
+     * nota sin nada por regresar: 400 inventory_refused.
+     *
+     * GET /v1/credit_notes/{id}/restock
+     *
+     * @param string $id
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'restock',
+     *     livemode: bool,
+     *     credit_note: string,
+     *     warehouse: string|null,
+     *     status: 'pending'|'partially_received'|'received'|'canceled'|'closed',
+     *     items: list<array{line: int, product: string|null, description: string|null, quantity: float|int, quantity_received: float|int}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/pagos-y-notas-de-credito/get-credit-note-restock
+     */
+    public function getRestock(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/credit_notes/' . rawurlencode($id) . '/restock', [], $options);
+    }
+
+    /**
+     * Regresar al inventario lo devuelto
+     *
+     * La nota no mueve las existencias: esta ruta confirma lo que de verdad regresó y lo mete al
+     * almacén, al costo con que salió. Sin items entra todo lo que falta, y repetirla así no lo
+     * mete dos veces. Nunca entra más de lo que dice la nota.
+     *
+     * POST /v1/credit_notes/{id}/restock
+     *
+     * @param string $id
+     * @param array{
+     *     warehouse?: string,
+     *     items?: list<array{line: int, quantity?: float|int, lot?: string, expires_on?: string, serials?: list<string>}>,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'restock',
+     *     livemode: bool,
+     *     credit_note: string,
+     *     warehouse: string|null,
+     *     status: 'pending'|'partially_received'|'received'|'canceled'|'closed',
+     *     items: list<array{line: int, product: string|null, description: string|null, quantity: float|int, quantity_received: float|int}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/pagos-y-notas-de-credito/restock-credit-note
+     */
+    public function restock(string $id, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/credit_notes/' . rawurlencode($id) . '/restock', ['body' => $params, 'idempotent' => true], $options);
+    }
 }
