@@ -261,6 +261,30 @@ abstract class FiscalistoApi extends Core
     public readonly Resources\SatReviews $satReviews;
 
     /** Cumplimiento SAT. */
+    public readonly Resources\CompanyFile $companyFile;
+
+    /** Cumplimiento SAT. */
+    public readonly Resources\LegalReserve $legalReserve;
+
+    /** Cumplimiento SAT. */
+    public readonly Resources\LegalParties $legalParties;
+
+    /** Cumplimiento SAT. */
+    public readonly Resources\ShareMovements $shareMovements;
+
+    /** Cumplimiento SAT. */
+    public readonly Resources\OwnershipLinks $ownershipLinks;
+
+    /** Cumplimiento SAT. */
+    public readonly Resources\CompanyRoles $companyRoles;
+
+    /** Cumplimiento SAT. */
+    public readonly Resources\CompanyMeetings $companyMeetings;
+
+    /** Cumplimiento SAT. */
+    public readonly Resources\PartnerLoans $partnerLoans;
+
+    /** Cumplimiento SAT. */
     public readonly Resources\SatRiskCheck $satRiskCheck;
 
     /** Cumplimiento SAT. */
@@ -635,6 +659,14 @@ abstract class FiscalistoApi extends Core
         $this->materialityEvidenceRequests = new Resources\MaterialityEvidenceRequests($this);
         $this->materialityDossiers = new Resources\MaterialityDossiers($this);
         $this->satReviews = new Resources\SatReviews($this);
+        $this->companyFile = new Resources\CompanyFile($this);
+        $this->legalReserve = new Resources\LegalReserve($this);
+        $this->legalParties = new Resources\LegalParties($this);
+        $this->shareMovements = new Resources\ShareMovements($this);
+        $this->ownershipLinks = new Resources\OwnershipLinks($this);
+        $this->companyRoles = new Resources\CompanyRoles($this);
+        $this->companyMeetings = new Resources\CompanyMeetings($this);
+        $this->partnerLoans = new Resources\PartnerLoans($this);
         $this->satRiskCheck = new Resources\SatRiskCheck($this);
         $this->taxDiscrepancy = new Resources\TaxDiscrepancy($this);
         $this->warehouses = new Resources\Warehouses($this);
