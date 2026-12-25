@@ -45,7 +45,7 @@ final class BankTransactions
      *     withdrawals_added: int,
      *     withdrawals_duplicates: int,
      *     withdrawals: list<string>,
-     *     data: list<array{id: string, livemode: bool, object: 'bank_transaction', issuer: string, date: string, amount: float|int, description: string, reference: string|null, account: string|null, payer_tax_id: string|null, status: 'open'|'matched'|'classified', classification: 'venta'|'prestamo'|'traspaso'|'devolucion'|'intereses'|null, note: string|null, invoices: list<string>, payment: string|null, suggested_match: array<string, mixed>|null, created_at: string|null}>,
+     *     data: list<array{id: string, livemode: bool, object: 'bank_transaction', issuer: string, date: string, amount: float|int, description: string, reference: string|null, account: string|null, payer_tax_id: string|null, status: 'open'|'matched'|'classified', classification: 'venta'|'prestamo'|'traspaso'|'devolucion'|'intereses'|'liquidacion'|null, note: string|null, invoices: list<string>, payment: string|null, suggested_match: array<string, mixed>|null, created_at: string|null}>,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/create-bank-transactions
@@ -78,7 +78,7 @@ final class BankTransactions
      *     'created[lt]'?: string,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'bank_transaction', issuer: string, date: string, amount: float|int, description: string, reference: string|null, account: string|null, payer_tax_id: string|null, status: 'open'|'matched'|'classified', classification: 'venta'|'prestamo'|'traspaso'|'devolucion'|'intereses'|null, note: string|null, invoices: list<string>, payment: string|null, suggested_match: array<string, mixed>|null, created_at: string|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'bank_transaction', issuer: string, date: string, amount: float|int, description: string, reference: string|null, account: string|null, payer_tax_id: string|null, status: 'open'|'matched'|'classified', classification: 'venta'|'prestamo'|'traspaso'|'devolucion'|'intereses'|'liquidacion'|null, note: string|null, invoices: list<string>, payment: string|null, suggested_match: array<string, mixed>|null, created_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/conciliacion-bancaria/list-bank-transactions
      */
@@ -110,7 +110,7 @@ final class BankTransactions
      *     account: string|null,
      *     payer_tax_id: string|null,
      *     status: 'open'|'matched'|'classified',
-     *     classification: 'venta'|'prestamo'|'traspaso'|'devolucion'|'intereses'|null,
+     *     classification: 'venta'|'prestamo'|'traspaso'|'devolucion'|'intereses'|'liquidacion'|null,
      *     note: string|null,
      *     invoices: list<string>,
      *     payment: string|null,
@@ -150,7 +150,7 @@ final class BankTransactions
      *     account: string|null,
      *     payer_tax_id: string|null,
      *     status: 'open'|'matched'|'classified',
-     *     classification: 'venta'|'prestamo'|'traspaso'|'devolucion'|'intereses'|null,
+     *     classification: 'venta'|'prestamo'|'traspaso'|'devolucion'|'intereses'|'liquidacion'|null,
      *     note: string|null,
      *     invoices: list<string>,
      *     payment: string|null,
@@ -193,7 +193,7 @@ final class BankTransactions
      *     account: string|null,
      *     payer_tax_id: string|null,
      *     status: 'open'|'matched'|'classified',
-     *     classification: 'venta'|'prestamo'|'traspaso'|'devolucion'|'intereses'|null,
+     *     classification: 'venta'|'prestamo'|'traspaso'|'devolucion'|'intereses'|'liquidacion'|null,
      *     note: string|null,
      *     invoices: list<string>,
      *     payment: string|null,
@@ -231,7 +231,7 @@ final class BankTransactions
      *     account: string|null,
      *     payer_tax_id: string|null,
      *     status: 'open'|'matched'|'classified',
-     *     classification: 'venta'|'prestamo'|'traspaso'|'devolucion'|'intereses'|null,
+     *     classification: 'venta'|'prestamo'|'traspaso'|'devolucion'|'intereses'|'liquidacion'|null,
      *     note: string|null,
      *     invoices: list<string>,
      *     payment: string|null,

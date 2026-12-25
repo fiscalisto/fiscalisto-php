@@ -546,6 +546,9 @@ final class ErrorCode
     /** Ese cambio ya no se puede deshacer: ya se deshizo, el ajuste cambió otra vez después (deshaga primero el más reciente) o ya no tiene el valor que dejó ese cambio. */
     public const SETTING_CHANGE_NOT_UNDOABLE = 'setting_change_not_undoable';
 
+    /** La liquidación no se puede ligar, registrar o eliminar así (el depósito es de otro importe, la factura es de otro RFC, no cuadra, ya tiene póliza…). El mensaje dice por qué. */
+    public const SETTLEMENT_INVALID = 'settlement_invalid';
+
     /** Demasiados timbres seguidos del mismo emisor. Espere lo que dice Retry-After; para muchas facturas use POST /v1/invoice_batches, y para una nómina POST /v1/payroll_batches. */
     public const STAMP_RATE_LIMIT = 'stamp_rate_limit';
 

@@ -59,6 +59,9 @@ abstract class FiscalistoApi extends Core
     /** Conciliación bancaria. */
     public readonly Resources\BankTransactions $bankTransactions;
 
+    /** Conciliación bancaria. */
+    public readonly Resources\Settlements $settlements;
+
     /** Tickets de compra. */
     public readonly Resources\PurchaseReceipts $purchaseReceipts;
 
@@ -565,6 +568,7 @@ abstract class FiscalistoApi extends Core
         $this->onlinePaymentSettings = new Resources\OnlinePaymentSettings($this);
         $this->cashForecast = new Resources\CashForecast($this);
         $this->bankTransactions = new Resources\BankTransactions($this);
+        $this->settlements = new Resources\Settlements($this);
         $this->purchaseReceipts = new Resources\PurchaseReceipts($this);
         $this->payments = new Resources\Payments($this);
         $this->creditNotes = new Resources\CreditNotes($this);
