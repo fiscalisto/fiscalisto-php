@@ -355,7 +355,7 @@ final class Accounting
      *     livemode: bool,
      *     issuer: string,
      *     today: string,
-     *     deadlines: list<array{obligation: string, step: string, period: string, title: string, due_on: string, due_extended_on: string|null, business_days_left: int, basis: string, to_confirm: string|null, depends_on_income_of: int|null, filed_on: string|null, filed_by: 'sat'|'manual'|null, marked: bool, sat_record: array<string, mixed>|null}>,
+     *     deadlines: list<array{obligation: string, step: string, period: string, title: string, due_on: string, due_extended_on: string|null, business_days_left: int, basis: string, detail: string|null, to_confirm: string|null, depends_on_income_of: int|null, filed_on: string|null, filed_by: 'sat'|'manual'|null, marked: bool, sat_record: array<string, mixed>|null}>,
      *     income_questions: list<array{income_year: int, decides_year: int, up_to_4m: bool|null, invoiced: float|int|null}>,
      * }
      * @throws FiscalistoException
