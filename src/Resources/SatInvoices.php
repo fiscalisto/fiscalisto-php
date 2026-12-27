@@ -32,8 +32,17 @@ final class SatInvoices
      *     starting_after?: string,
      *     issuer?: string,
      *     direction?: 'received'|'issued',
+     *     uuid?: string,
+     *     series?: string,
+     *     folio?: string,
      *     type?: 'I'|'E'|'P'|'T'|'N',
      *     counterparty_tax_id?: string,
+     *     counterparty_search?: string,
+     *     currency?: string,
+     *     exchange_rate?: 'missing',
+     *     payment_method?: 'PUE'|'PPD',
+     *     'total[gte]'?: float|int,
+     *     'total[lte]'?: float|int,
      *     'date[gte]'?: string,
      *     'date[gt]'?: string,
      *     'date[lte]'?: string,
@@ -61,6 +70,138 @@ final class SatInvoices
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->list('/v1/sat_invoices', $params, $options);
+    }
+
+    /**
+     * Resumir facturas del SAT
+     *
+     * Suma importes en pesos o cuenta los CFDI guardados de un emisor sin recorrer las páginas de
+     * la lista, pedir otra descarga ni consultar a la IA. La llave necesita lectura de
+     * sat_downloads. En un RFC de su empresa, quien la creó necesita recibidas:ver o emitidas:ver
+     * según la dirección. El resultado general incluye todas las coincidencias aunque se limite el
+     * desglose.
+     *
+     * GET /v1/sat_invoices/summary
+     *
+     * @param array{
+     *     issuer: string,
+     *     direction?: 'received'|'issued',
+     *     metric?: 'total'|'subtotal'|'iva'|'iva_withheld'|'isr_withheld'|'outstanding_balance'|'count',
+     *     group_by?: 'month'|'year'|'counterparty'|'category'|'type'|'payment_form'|'none',
+     *     type?: 'I'|'E'|'P'|'T'|'N',
+     *     counterparty_tax_id?: string,
+     *     counterparty_search?: string,
+     *     currency?: string,
+     *     exchange_rate?: 'missing',
+     *     payment_method?: 'PUE'|'PPD',
+     *     'total[gte]'?: float|int,
+     *     'total[lte]'?: float|int,
+     *     'date[gte]'?: string,
+     *     'date[lte]'?: string,
+     *     category?: 'Renta y arrendamiento'|'Servicios profesionales'|'Nómina y personal'|'Transporte y fletes'|'Combustible'|'Viáticos y viajes'|'Alimentos y representación'|'Telecomunicaciones e internet'|'Energía y agua'|'Software y suscripciones'|'Equipo de cómputo'|'Papelería y oficina'|'Mantenimiento y reparaciones'|'Publicidad y marketing'|'Seguros y fianzas'|'Comisiones bancarias y financieras'|'Impuestos y derechos'|'Compras de mercancía e inventario'|'Materias primas y producción'|'Activo fijo y mobiliario'|'Vehículos'|'Capacitación'|'Donativos'|'Otros gastos',
+     *     concept_search?: string,
+     *     only_outstanding?: bool,
+     *     include_canceled?: bool,
+     *     limit?: int,
+     * } $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'sat_invoice_summary',
+     *     livemode: bool,
+     *     issuer: string,
+     *     direction: 'received'|'issued',
+     *     metric: 'total'|'subtotal'|'iva'|'iva_withheld'|'isr_withheld'|'outstanding_balance'|'count',
+     *     group_by: 'month'|'year'|'counterparty'|'category'|'type'|'payment_form'|'none',
+     *     currency: 'MXN'|null,
+     *     invoice_count: int,
+     *     value: float|int|null,
+     *     known_value: float|int|null,
+     *     missing_exchange_rate_count: int,
+     *     example_missing_exchange_rate_invoice: string|null,
+     *     group_count: int,
+     *     truncated: bool,
+     *     groups: list<array{key: string, name: string|null, tax_id: string|null, invoice_count: int, value: float|int|null, known_value: float|int|null, missing_exchange_rate_count: int, example_missing_exchange_rate_invoice: string|null}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/descargas-del-sat/get-sat-invoice-summary
+     */
+    public function summary(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/sat_invoices/summary', ['query' => $params], $options);
+    }
+
+    /**
+     * Comparar gastos de un emisor
+     *
+     * El mismo cálculo de Resumen de gastos, en pesos y sin impuestos. Resta las notas de crédito
+     * y separa los movimientos de fondos. Cada periodo indica si faltan tipos de cambio.
+     *
+     * GET /v1/sat_invoices/expense_summary
+     *
+     * @param array{issuer: string, year?: int} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'expense_summary',
+     *     livemode: bool,
+     *     issuer: string,
+     *     currency: 'MXN',
+     *     current: array{from: string, through: string, value: float|int|null, known_value: float|int, missing_exchange_rate_count: int, example_missing_exchange_rate_invoice: string|null},
+     *     previous: array{from: string, through: string, value: float|int|null, known_value: float|int, missing_exchange_rate_count: int, example_missing_exchange_rate_invoice: string|null},
+     *     excluded_transfers: array{invoice_count: int, credit_note_count: int, value: float|int|null, known_value: float|int, missing_exchange_rate_count: int, example_missing_exchange_rate_invoice: string|null},
+     *     categories: list<array{name: string, known_value: float|int}>,
+     *     monthly_totals: list<array{month: string, value: float|int|null, known_value: float|int, missing_exchange_rate_count: int, example_missing_exchange_rate_invoice: string|null}>,
+     *     by_month: list<array{month: string, category: string, known_value: float|int}>,
+     *     supplier_count: int,
+     *     suppliers: list<array{tax_id: string, name: string|null, known_value: float|int, previous_known_value: float|int, invoice_count: int}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/descargas-del-sat/get-expense-summary
+     */
+    public function expenseSummary(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/sat_invoices/expense_summary', ['query' => $params], $options);
+    }
+
+    /**
+     * Consultar gastos para revisar
+     *
+     * Los avisos de Resumen de gastos › Para revisar de un emisor, con los montos que configuró la
+     * empresa. Incluye abiertos y revisados. Consultarlos no cambia su estado.
+     *
+     * GET /v1/sat_invoices/expense_review
+     *
+     * @param array{
+     *     issuer: string,
+     *     year?: int,
+     *     months?: 3|6|12,
+     *     status?: 'open'|'reviewed',
+     *     limit?: int,
+     *     starting_after?: string,
+     * } $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'expense_review',
+     *     livemode: bool,
+     *     issuer: string,
+     *     months: int,
+     *     from: string,
+     *     through: string,
+     *     currency: 'MXN',
+     *     missing_fx: int,
+     *     thresholds: array{new_supplier_amount: float|int|null, spike_amount: float|int|null, spike_multiplier: float|int|null, price_increase_percent: float|int|null, waiting_for: list<'new_supplier'|'spike'>},
+     *     items: list<array{key: string, kind: 'new_supplier'|'category_spike'|'supplier_spike'|'price_increase'|'service_charge_increase', month: string, title: string, detail: string, supplier_tax_id: string|null, amount: float|int, sat_invoice: string|null, status: 'open'|'reviewed', reviewed_at: string|null}>,
+     *     has_more: bool,
+     *     next_cursor: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/descargas-del-sat/get-expense-review
+     */
+    public function expenseReview(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/sat_invoices/expense_review', ['query' => $params], $options);
     }
 
     /**
@@ -174,6 +315,28 @@ final class SatInvoices
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('POST', '/v1/sat_invoices/' . rawurlencode($id), ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Consultar las parcialidades de una factura
+     *
+     * Un renglón por pago aplicado a esta factura emitida o recibida (sat_…), del más antiguo al
+     * más reciente. Incluye los complementos importados y los cancelados. No incluye notas de
+     * crédito ni pagos sin complemento.
+     *
+     * GET /v1/sat_invoices/{id}/payments
+     *
+     * @param string $id
+     * @param array{limit?: int, starting_after?: string} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return Collection<array{id: string, livemode: bool, object: 'sat_invoice_payment', issuer: string, invoice: string, receipt: string, uuid: string, series: string|null, folio: string|null, paid_at: string, payment_form: string|null, installment: float|int|null, currency: string|null, previous_balance: float|int|null, amount_paid: float|int|null, balance_after: float|int|null, payment_currency: string|null, equivalence: float|int|null, sat_status: 'active'|'canceled'|null, cancellation_pending: bool}>
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/descargas-del-sat/list-sat-invoice-payments
+     */
+    public function payments(string $id, array $params = [], array $options = []): Collection
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->list('/v1/sat_invoices/' . rawurlencode($id) . '/payments', $params, $options);
     }
 
     /**

@@ -368,6 +368,77 @@ final class Accounting
     }
 
     /**
+     * Consultar la estimación de impuestos del mes
+     *
+     * Consulta Impuestos para un emisor y un mes, con los CFDI cobrados y pagados y la cobertura
+     * del SAT. Revise partial y el estado del ISR antes de usar las cifras. La consulta no
+     * presenta declaraciones ni cambia la contabilidad.
+     *
+     * GET /v1/accounting/monthly_tax_summary
+     *
+     * @param array{issuer: string, period: string} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'monthly_tax_summary',
+     *     livemode: bool,
+     *     issuer: string,
+     *     period: string,
+     *     currency: 'MXN',
+     *     basis: 'cash',
+     *     partial: bool,
+     *     reasons: list<string>,
+     *     missing_exchange_rate_count: int,
+     *     unresolved_payment_count: int,
+     *     vat_net: float|int|null,
+     *     warnings: list<string>,
+     *     coverage: array{through: string|null, pending_payment_xml: array<string, mixed>|null, issued: array<string, mixed>, received: array<string, mixed>},
+     *     known: array{income: float|int, expenses: float|int, vat_charged: float|int, vat_creditable: float|int, vat_withheld_by_customers: float|int, vat_net: float|int, income_tax_withheld_by_customers: float|int, vat_withheld_from_suppliers: float|int, income_tax_withheld_from_suppliers: float|int},
+     *     income_tax: array{status: 'unavailable'|'no_monthly_payment'|'regime_required'|'coefficient_required'|'prior_payments_required'|'review_required'|'partial'|'estimated', regime: string|null, estimated_payment: float|int|null, known_payment: float|int|null, previous_payment_months_missing: list<int>, missing_exchange_rate_count: int, incomplete_periods: list<string>, pending_revaluation_periods: list<string>, warnings: list<string>},
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/get-monthly-tax-summary
+     */
+    public function monthlyTaxSummary(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/accounting/monthly_tax_summary', ['query' => $params], $options);
+    }
+
+    /**
+     * Consultar el avance del cierre mensual
+     *
+     * Muestra los pasos del mes, el último mes cerrado y los días cubiertos por las descargas del
+     * SAT para un solo emisor. La consulta no marca pasos, cierra la contabilidad ni solicita
+     * descargas.
+     *
+     * GET /v1/accounting/close_steps
+     *
+     * @param array{issuer: string, period: string} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'close_steps',
+     *     livemode: bool,
+     *     issuer: string,
+     *     period: string,
+     *     closed: bool,
+     *     closed_through: string|null,
+     *     closing_review: 'closed'|'reason_required'|'check_in_dashboard',
+     *     done: int,
+     *     total: int,
+     *     received_xml_available: bool,
+     *     steps: list<array{step: string, title: string, done: bool, auto_verified: bool, to_confirm: string|null}>,
+     *     coverage: list<array{direction: 'issued'|'received', format: 'xml'|'metadata', covered: list<array<string, mixed>>, missing: list<array<string, mixed>>, unconfirmed: list<array<string, mixed>>}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/contabilidad/get-close-steps
+     */
+    public function closeSteps(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/accounting/close_steps', ['query' => $params], $options);
+    }
+
+    /**
      * Marcar un paso del cierre o una obligación
      *
      * Marca como hecho (o desmarca) un paso del Cierre del mes o una obligación del calendario

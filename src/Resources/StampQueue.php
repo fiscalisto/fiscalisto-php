@@ -31,7 +31,7 @@ final class StampQueue
      * @param array{timeout?: float|int, max_retries?: int} $options
      * @return array{
      *     object: 'list',
-     *     data: list<array{id: string, livemode: bool, object: 'queued_invoice', issuer: string, type: string|null, series: string|null, folio: string|null, customer: array<string, mixed>, total: float|int|null, state: 'waiting'|'discarding', queued_at: string|null, next_attempt_at: string|null, attempts: int, pac_failing_since: string|null}>,
+     *     data: list<array{id: string, livemode: bool, object: 'queued_invoice', issuer: string, type: string|null, series: string|null, folio: string|null, customer: array<string, mixed>, total: float|int|null, state: 'waiting'|'discarding', queued_at: string|null, next_attempt_at: string|null, attempts: int, pac_failing_since: string|null, processing_reason?: string}>,
      *     has_more: bool,
      *     url: string,
      * }

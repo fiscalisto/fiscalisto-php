@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Fiscalisto\Resources;
 
+use Fiscalisto\Collection;
 use Fiscalisto\Core;
 use Fiscalisto\FiscalistoException;
 
@@ -43,6 +44,28 @@ final class CollectionReminders
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('GET', '/v1/collection_reminders', ['query' => $params], $options);
+    }
+
+    /**
+     * Consultar el historial de recordatorios de cobro
+     *
+     * Avisos registrados, avisos omitidos e intentos fallidos, del día más reciente al más
+     * antiguo. El registro no confirma envío, entrega ni lectura. Consulte email_status para ver
+     * el seguimiento del correo principal. En WhatsApp, usted manda el mensaje. La consulta no
+     * envía avisos ni cambia su estado.
+     *
+     * GET /v1/collection_reminders/history
+     *
+     * @param array{limit?: int, starting_after?: string, issuer?: string, customer?: string} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return Collection<array{id: string, livemode: bool, object: 'collection_reminder_history_entry', issuer: string, status: 'recorded'|'not_sent'|'failed', date: string, recorded_at: string|null, request_status: 'open'|'resolved'|'canceled'|null, email_status: 'sent'|'delayed'|'delivered'|'opened'|'bounced'|'complained'|null, channel: 'email'|'whatsapp'|null, customer: array<string, mixed>, message: 'before_due'|'due_today'|'overdue'|'thank_you', invoice_count: int, reason: 'off'|'paused'|'no_email'|'no_whatsapp'|'below_minimum'|'missing_fx'|'recently'|'whatsapp'|'no_mail'|'failed'|null}>
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/cuentas-por-cobrar/list-collection-reminder-history
+     */
+    public function history(array $params = [], array $options = []): Collection
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->list('/v1/collection_reminders/history', $params, $options);
     }
 
     /**

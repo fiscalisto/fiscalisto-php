@@ -33,6 +33,8 @@ final class SupplierInvoices
      *     issuer?: string,
      *     status?: 'received'|'approved'|'scheduled'|'paid'|'rejected',
      *     supplier?: string,
+     *     validation?: 'ready'|'findings'|'blocked',
+     *     purchase_order?: 'with_po'|'without_po',
      *     'received[gte]'?: string,
      *     'received[gt]'?: string,
      *     'received[lte]'?: string,
@@ -40,7 +42,7 @@ final class SupplierInvoices
      *     received_since?: string,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'supplier_invoice', issuer: string, supplier: string, supplier_tax_id: string, uuid: string, sat_invoice: string|null, series: string|null, folio: string|null, type: 'income'|'credit_note', date: string, currency: string, total: float|int, payable: float|int, payment_method: string|null, status: 'received'|'approved'|'scheduled'|'paid'|'rejected', purchase_order: string|null, matches_purchase_order: bool|null, contrarecibo: string|null, due_on: string|null, scheduled_on: string|null, paid_on: string|null, paid_amount: float|int|null, payment_reference: string|null, rejection_reason: string|null, warnings: list<array<string, mixed>>, received_at: string|null, approved_at: string|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'supplier_invoice', validation?: 'blocked'|'findings'|'ready', findings?: list<array<string, mixed>>, issuer: string, supplier: string, supplier_tax_id: string, uuid: string, sat_invoice: string|null, series: string|null, folio: string|null, type: 'income'|'credit_note', date: string, currency: string, total: float|int, payable: float|int, payment_method: string|null, status: 'received'|'approved'|'scheduled'|'paid'|'rejected', purchase_order: string|null, matches_purchase_order: bool|null, contrarecibo: string|null, due_on: string|null, scheduled_on: string|null, paid_on: string|null, paid_amount: float|int|null, payment_reference: string|null, rejection_reason: string|null, warnings: list<array<string, mixed>>, received_at: string|null, approved_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/list-supplier-invoices
      */
@@ -64,6 +66,8 @@ final class SupplierInvoices
      *     id: string,
      *     livemode: bool,
      *     object: 'supplier_invoice',
+     *     validation?: 'blocked'|'findings'|'ready',
+     *     findings?: list<array{level: 'fail'|'warn', code: string, message: string, fix: string|null}>,
      *     issuer: string,
      *     supplier: string,
      *     supplier_tax_id: string,
@@ -116,6 +120,8 @@ final class SupplierInvoices
      *     id: string,
      *     livemode: bool,
      *     object: 'supplier_invoice',
+     *     validation?: 'blocked'|'findings'|'ready',
+     *     findings?: list<array{level: 'fail'|'warn', code: string, message: string, fix: string|null}>,
      *     issuer: string,
      *     supplier: string,
      *     supplier_tax_id: string,
@@ -167,6 +173,8 @@ final class SupplierInvoices
      *     id: string,
      *     livemode: bool,
      *     object: 'supplier_invoice',
+     *     validation?: 'blocked'|'findings'|'ready',
+     *     findings?: list<array{level: 'fail'|'warn', code: string, message: string, fix: string|null}>,
      *     issuer: string,
      *     supplier: string,
      *     supplier_tax_id: string,
@@ -221,6 +229,8 @@ final class SupplierInvoices
      *     id: string,
      *     livemode: bool,
      *     object: 'supplier_invoice',
+     *     validation?: 'blocked'|'findings'|'ready',
+     *     findings?: list<array{level: 'fail'|'warn', code: string, message: string, fix: string|null}>,
      *     issuer: string,
      *     supplier: string,
      *     supplier_tax_id: string,
@@ -272,6 +282,8 @@ final class SupplierInvoices
      *     id: string,
      *     livemode: bool,
      *     object: 'supplier_invoice',
+     *     validation?: 'blocked'|'findings'|'ready',
+     *     findings?: list<array{level: 'fail'|'warn', code: string, message: string, fix: string|null}>,
      *     issuer: string,
      *     supplier: string,
      *     supplier_tax_id: string,
@@ -322,6 +334,8 @@ final class SupplierInvoices
      *     id: string,
      *     livemode: bool,
      *     object: 'supplier_invoice',
+     *     validation?: 'blocked'|'findings'|'ready',
+     *     findings?: list<array{level: 'fail'|'warn', code: string, message: string, fix: string|null}>,
      *     issuer: string,
      *     supplier: string,
      *     supplier_tax_id: string,
@@ -359,6 +373,34 @@ final class SupplierInvoices
     }
 
     /**
+     * Leer la conversación de una factura
+     *
+     * Mensajes de la empresa y las respuestas del proveedor en esta factura, del más reciente al
+     * más antiguo. Se excluyen las notas internas.
+     *
+     * GET /v1/supplier_invoices/{id}/messages
+     *
+     * @param string $id
+     * @param array{
+     *     limit?: int,
+     *     starting_after?: string,
+     *     'created[gte]'?: string,
+     *     'created[gt]'?: string,
+     *     'created[lte]'?: string,
+     *     'created[lt]'?: string,
+     * } $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return Collection<array{id: string, livemode: bool, object: 'supplier_invoice_message', issuer: string, supplier_invoice: string, sender: 'buyer'|'supplier', text: string, created_at: string|null}>
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/portal-de-proveedores/list-supplier-invoice-messages
+     */
+    public function listMessages(string $id, array $params = [], array $options = []): Collection
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->list('/v1/supplier_invoices/' . rawurlencode($id) . '/messages', $params, $options);
+    }
+
+    /**
      * Escribirle al proveedor sobre una factura
      *
      * Un mensaje que le llega por correo y queda en el historial de la factura, como el que se
@@ -373,6 +415,8 @@ final class SupplierInvoices
      *     id: string,
      *     livemode: bool,
      *     object: 'supplier_invoice',
+     *     validation?: 'blocked'|'findings'|'ready',
+     *     findings?: list<array{level: 'fail'|'warn', code: string, message: string, fix: string|null}>,
      *     issuer: string,
      *     supplier: string,
      *     supplier_tax_id: string,
@@ -425,6 +469,8 @@ final class SupplierInvoices
      *     id: string,
      *     livemode: bool,
      *     object: 'supplier_invoice',
+     *     validation?: 'blocked'|'findings'|'ready',
+     *     findings?: list<array{level: 'fail'|'warn', code: string, message: string, fix: string|null}>,
      *     issuer: string,
      *     supplier: string,
      *     supplier_tax_id: string,
@@ -477,6 +523,8 @@ final class SupplierInvoices
      *     id: string,
      *     livemode: bool,
      *     object: 'supplier_invoice',
+     *     validation?: 'blocked'|'findings'|'ready',
+     *     findings?: list<array{level: 'fail'|'warn', code: string, message: string, fix: string|null}>,
      *     issuer: string,
      *     supplier: string,
      *     supplier_tax_id: string,
@@ -528,6 +576,8 @@ final class SupplierInvoices
      *     id: string,
      *     livemode: bool,
      *     object: 'supplier_invoice',
+     *     validation?: 'blocked'|'findings'|'ready',
+     *     findings?: list<array{level: 'fail'|'warn', code: string, message: string, fix: string|null}>,
      *     issuer: string,
      *     supplier: string,
      *     supplier_tax_id: string,

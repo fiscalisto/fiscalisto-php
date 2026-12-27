@@ -52,6 +52,7 @@ final class Quotes
      *     id: string,
      *     livemode: bool,
      *     object: 'quote',
+     *     sales_order?: string|null,
      *     issuer: string,
      *     number: string,
      *     version: int,
@@ -105,7 +106,7 @@ final class Quotes
      *     metadata?: array<string, mixed>,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'quote', issuer: string, number: string, version: int, status: 'draft'|'sent'|'viewed'|'accepted'|'rejected'|'withdrawn'|'expired'|'invoiced', url: string|null, customer: array<string, mixed>, branch: string|null, currency: string, items: list<array<string, mixed>>, total: float|int|null, valid_until: string, terms: string|null, notes: string|null, auto_invoice: bool, remind: bool, reminded_at: string|null, customer_comment: string|null, sent_at: string|null, viewed_at: string|null, decided_at: string|null, decided_by: 'customer'|'user'|null, invoice: string|null, metadata: array<string, mixed>, created_at: string|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'quote', sales_order?: string|null, issuer: string, number: string, version: int, status: 'draft'|'sent'|'viewed'|'accepted'|'rejected'|'withdrawn'|'expired'|'invoiced', url: string|null, customer: array<string, mixed>, branch: string|null, currency: string, items: list<array<string, mixed>>, total: float|int|null, valid_until: string, terms: string|null, notes: string|null, auto_invoice: bool, remind: bool, reminded_at: string|null, customer_comment: string|null, sent_at: string|null, viewed_at: string|null, decided_at: string|null, decided_by: 'customer'|'user'|null, invoice: string|null, metadata: array<string, mixed>, created_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/cotizaciones/list-quotes
      */
@@ -128,6 +129,7 @@ final class Quotes
      *     id: string,
      *     livemode: bool,
      *     object: 'quote',
+     *     sales_order?: string|null,
      *     issuer: string,
      *     number: string,
      *     version: int,
@@ -194,6 +196,7 @@ final class Quotes
      *     id: string,
      *     livemode: bool,
      *     object: 'quote',
+     *     sales_order?: string|null,
      *     issuer: string,
      *     number: string,
      *     version: int,
@@ -271,6 +274,7 @@ final class Quotes
      *     id: string,
      *     livemode: bool,
      *     object: 'quote',
+     *     sales_order?: string|null,
      *     issuer: string,
      *     number: string,
      *     version: int,
@@ -319,6 +323,7 @@ final class Quotes
      *     id: string,
      *     livemode: bool,
      *     object: 'quote',
+     *     sales_order?: string|null,
      *     issuer: string,
      *     number: string,
      *     version: int,
@@ -370,6 +375,7 @@ final class Quotes
      *     id: string,
      *     livemode: bool,
      *     object: 'quote',
+     *     sales_order?: string|null,
      *     issuer: string,
      *     number: string,
      *     version: int,
@@ -420,6 +426,7 @@ final class Quotes
      *     id: string,
      *     livemode: bool,
      *     object: 'quote',
+     *     sales_order?: string|null,
      *     issuer: string,
      *     number: string,
      *     version: int,
@@ -460,7 +467,8 @@ final class Quotes
      * Timbra la factura con los conceptos de la cotización y los datos fiscales del cliente, y la
      * deja facturada (invoice). Si no estaba aceptada, la marca aceptada. Una en otra moneda va al
      * tipo de cambio de hoy. Sin los datos fiscales del cliente, 400 quote_customer_missing;
-     * rechazada o vencida, 400 quote_not_invoiceable. Si ya se facturó, contesta esa factura.
+     * rechazada o vencida, 400 quote_not_invoiceable. Si ya se facturó, contesta esa factura; si
+     * esa se rechazó o se descartó sin timbrarse, la timbra de nuevo.
      *
      * POST /v1/quotes/{id}/invoice
      *
@@ -505,12 +513,13 @@ final class Quotes
      *     cancellation: array{status: string|null, motive: string|null, substitution: string|null, canceled_at: string|null, next_attempt_at: string|null, error: string|null}|null,
      *     email: array{to: string|null, cc: string|null, sent_at: string|null, status: 'sent'|'delayed'|'delivered'|'opened'|'bounced'|'complained', recipients: list<array<string, mixed>>}|null,
      *     error: array{message: string, sat_code: string|null, raw: string}|null,
+     *     processing_reason?: string,
      *     recurring_invoice: string|null,
      *     tickets: list<string>,
      *     origin: array{type: 'app'|'api'|'assistant'|'point_of_sale'|'autofactura'|'invoice_link'|'quote'|'recurring_invoice'|'global_invoice', name: string|null}|null,
      *     created_at: string|null,
      *     metadata: array<string, mixed>,
-     *     draft?: array{updated_at: string|null, awaiting_approval: bool, stamping: bool, scheduled_at: string|null, send_email: bool, email_cc: string|null},
+     *     draft?: array{updated_at: string|null, awaiting_approval: bool, stamping: bool, scheduled_at: string|null, currency_pending: bool, schedule_failed: bool, send_email: bool, email_cc: string|null},
      *     warnings?: list<string>,
      *     email_pending?: true,
      *     email_error?: string,

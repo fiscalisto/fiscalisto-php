@@ -22,11 +22,12 @@ final class SalesOrders
     /**
      * Crear un pedido
      *
-     * Lo que su cliente le pidió, con los conceptos y las condiciones de pago de una factura (se
-     * revisan con las mismas reglas, así que cada factura que sale de él timbra). customer es un
-     * cliente de su catálogo o uno con sus datos fiscales (se agrega a sus clientes). Con quote
-     * (quo_…) lo hace de una cotización. Queda en draft, o confirmado con confirm: true (llega
-     * sales_order.confirmed y se aparta lo pedido en el almacén).
+     * Indique customer o una cotización en quote (quo_…). Para convertir una cotización necesita
+     * cotizaciones:ver y lectura de quotes. Si aún no está aceptada, necesita también
+     * cotizaciones:editar y escritura de quotes. Se usa la versión vigente y se revisa su
+     * sucursal. Envíe primero una revisión en borrador si el cliente ya tenía una versión
+     * anterior. Para confirmar con confirm: true necesita pedidos:editar. Sin ese permiso, omita
+     * confirm para guardar un borrador.
      *
      * POST /v1/sales_orders
      *
@@ -61,6 +62,7 @@ final class SalesOrders
      *     id: string,
      *     livemode: bool,
      *     object: 'sales_order',
+     *     outstanding: array{balances: list<array<string, mixed>>, needs_review: int},
      *     issuer: string,
      *     number: string,
      *     status: 'draft'|'confirmed'|'partially_delivered'|'delivered'|'invoiced'|'paid'|'closed'|'canceled',
@@ -119,6 +121,7 @@ final class SalesOrders
      *     limit?: int,
      *     starting_after?: string,
      *     issuer?: string,
+     *     queue?: 'to_confirm'|'to_deliver'|'late'|'to_invoice'|'to_collect',
      *     status?: 'draft'|'confirmed'|'partially_delivered'|'delivered'|'invoiced'|'paid'|'closed'|'canceled',
      *     customer?: string,
      *     'created[gte]'?: string,
@@ -128,7 +131,7 @@ final class SalesOrders
      *     metadata?: array<string, mixed>,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'sales_order', issuer: string, number: string, status: 'draft'|'confirmed'|'partially_delivered'|'delivered'|'invoiced'|'paid'|'closed'|'canceled', stage: string|null, url: string|null, customer: array<string, mixed>, customer_po: string|null, quote: string|null, branch: string|null, warehouse: string|null, currency: string, items: list<array<string, mixed>>, subtotal: float|int, total: float|int, invoiced_total: float|int, paid_total: float|int, expected_on: string|null, payment_days: int, invoice_policy: 'delivered'|'ordered', ship_to: string|null, terms: string|null, notes: string|null, internal_note: string|null, deliveries: list<array<string, mixed>>, invoices: list<array<string, mixed>>, customer_confirmed_at: string|null, sent_at: string|null, viewed_at: string|null, confirmed_at: string|null, delivered_at: string|null, invoiced_at: string|null, paid_at: string|null, closed_at: string|null, canceled_at: string|null, cancel_reason: string|null, metadata: array<string, mixed>, created_at: string|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'sales_order', outstanding: array<string, mixed>, issuer: string, number: string, status: 'draft'|'confirmed'|'partially_delivered'|'delivered'|'invoiced'|'paid'|'closed'|'canceled', stage: string|null, url: string|null, customer: array<string, mixed>, customer_po: string|null, quote: string|null, branch: string|null, warehouse: string|null, currency: string, items: list<array<string, mixed>>, subtotal: float|int, total: float|int, invoiced_total: float|int, paid_total: float|int, expected_on: string|null, payment_days: int, invoice_policy: 'delivered'|'ordered', ship_to: string|null, terms: string|null, notes: string|null, internal_note: string|null, deliveries: list<array<string, mixed>>, invoices: list<array<string, mixed>>, customer_confirmed_at: string|null, sent_at: string|null, viewed_at: string|null, confirmed_at: string|null, delivered_at: string|null, invoiced_at: string|null, paid_at: string|null, closed_at: string|null, canceled_at: string|null, cancel_reason: string|null, metadata: array<string, mixed>, created_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/pedidos/list-sales-orders
      */
@@ -151,6 +154,7 @@ final class SalesOrders
      *     id: string,
      *     livemode: bool,
      *     object: 'sales_order',
+     *     outstanding: array{balances: list<array<string, mixed>>, needs_review: int},
      *     issuer: string,
      *     number: string,
      *     status: 'draft'|'confirmed'|'partially_delivered'|'delivered'|'invoiced'|'paid'|'closed'|'canceled',
@@ -235,6 +239,7 @@ final class SalesOrders
      *     id: string,
      *     livemode: bool,
      *     object: 'sales_order',
+     *     outstanding: array{balances: list<array<string, mixed>>, needs_review: int},
      *     issuer: string,
      *     number: string,
      *     status: 'draft'|'confirmed'|'partially_delivered'|'delivered'|'invoiced'|'paid'|'closed'|'canceled',
@@ -316,6 +321,7 @@ final class SalesOrders
      *     id: string,
      *     livemode: bool,
      *     object: 'sales_order',
+     *     outstanding: array{balances: list<array<string, mixed>>, needs_review: int},
      *     issuer: string,
      *     number: string,
      *     status: 'draft'|'confirmed'|'partially_delivered'|'delivered'|'invoiced'|'paid'|'closed'|'canceled',
@@ -388,6 +394,7 @@ final class SalesOrders
      *     id: string,
      *     livemode: bool,
      *     object: 'sales_order',
+     *     outstanding: array{balances: list<array<string, mixed>>, needs_review: int},
      *     issuer: string,
      *     number: string,
      *     status: 'draft'|'confirmed'|'partially_delivered'|'delivered'|'invoiced'|'paid'|'closed'|'canceled',
@@ -450,6 +457,7 @@ final class SalesOrders
      *     id: string,
      *     livemode: bool,
      *     object: 'sales_order',
+     *     outstanding: array{balances: list<array<string, mixed>>, needs_review: int},
      *     issuer: string,
      *     number: string,
      *     status: 'draft'|'confirmed'|'partially_delivered'|'delivered'|'invoiced'|'paid'|'closed'|'canceled',
@@ -554,12 +562,13 @@ final class SalesOrders
      *     cancellation: array{status: string|null, motive: string|null, substitution: string|null, canceled_at: string|null, next_attempt_at: string|null, error: string|null}|null,
      *     email: array{to: string|null, cc: string|null, sent_at: string|null, status: 'sent'|'delayed'|'delivered'|'opened'|'bounced'|'complained', recipients: list<array<string, mixed>>}|null,
      *     error: array{message: string, sat_code: string|null, raw: string}|null,
+     *     processing_reason?: string,
      *     recurring_invoice: string|null,
      *     tickets: list<string>,
      *     origin: array{type: 'app'|'api'|'assistant'|'point_of_sale'|'autofactura'|'invoice_link'|'quote'|'recurring_invoice'|'global_invoice', name: string|null}|null,
      *     created_at: string|null,
      *     metadata: array<string, mixed>,
-     *     draft?: array{updated_at: string|null, awaiting_approval: bool, stamping: bool, scheduled_at: string|null, send_email: bool, email_cc: string|null},
+     *     draft?: array{updated_at: string|null, awaiting_approval: bool, stamping: bool, scheduled_at: string|null, currency_pending: bool, schedule_failed: bool, send_email: bool, email_cc: string|null},
      *     warnings?: list<string>,
      *     email_pending?: true,
      *     email_error?: string,
@@ -591,6 +600,7 @@ final class SalesOrders
      *     id: string,
      *     livemode: bool,
      *     object: 'sales_order',
+     *     outstanding: array{balances: list<array<string, mixed>>, needs_review: int},
      *     issuer: string,
      *     number: string,
      *     status: 'draft'|'confirmed'|'partially_delivered'|'delivered'|'invoiced'|'paid'|'closed'|'canceled',
@@ -652,6 +662,7 @@ final class SalesOrders
      *     id: string,
      *     livemode: bool,
      *     object: 'sales_order',
+     *     outstanding: array{balances: list<array<string, mixed>>, needs_review: int},
      *     issuer: string,
      *     number: string,
      *     status: 'draft'|'confirmed'|'partially_delivered'|'delivered'|'invoiced'|'paid'|'closed'|'canceled',
@@ -713,6 +724,7 @@ final class SalesOrders
      *     id: string,
      *     livemode: bool,
      *     object: 'sales_order',
+     *     outstanding: array{balances: list<array<string, mixed>>, needs_review: int},
      *     issuer: string,
      *     number: string,
      *     status: 'draft'|'confirmed'|'partially_delivered'|'delivered'|'invoiced'|'paid'|'closed'|'canceled',
@@ -776,6 +788,7 @@ final class SalesOrders
      *     id: string,
      *     livemode: bool,
      *     object: 'sales_order',
+     *     outstanding: array{balances: list<array<string, mixed>>, needs_review: int},
      *     issuer: string,
      *     number: string,
      *     status: 'draft'|'confirmed'|'partially_delivered'|'delivered'|'invoiced'|'paid'|'closed'|'canceled',
@@ -836,6 +849,7 @@ final class SalesOrders
      *     id: string,
      *     livemode: bool,
      *     object: 'sales_order',
+     *     outstanding: array{balances: list<array<string, mixed>>, needs_review: int},
      *     issuer: string,
      *     number: string,
      *     status: 'draft'|'confirmed'|'partially_delivered'|'delivered'|'invoiced'|'paid'|'closed'|'canceled',

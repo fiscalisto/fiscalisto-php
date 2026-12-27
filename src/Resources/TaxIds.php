@@ -21,11 +21,11 @@ final class TaxIds
     /**
      * Validar los datos fiscales de un cliente
      *
-     * Antes de timbrar: si el RFC, el nombre, el régimen, el código postal y el uso van a pasar.
-     * Sin cif_id revisa lo que se puede revisar sin el SAT (formato, régimen para ese tipo de
-     * persona, código postal en el catálogo, uso para el régimen, nombre sin «S.A. de C.V.») y las
-     * listas del SAT. Con el idCIF de la constancia lee el registro del SAT y compara nombre,
-     * código postal y régimen, como hará el PAC. No usa timbres.
+     * Valida RFC, nombre, régimen, código postal, uso del CFDI y listas del SAT sin usar timbres.
+     * Con cif_id compara también nombre, código postal y régimen con la constancia del cliente. En
+     * producción, esa consulta usa 1 timbre por cada grupo de hasta 10 intentos al mes. Si se usa
+     * una respuesta guardada o Fiscalisto la bloquea por el límite horario, no consume una
+     * consulta de constancia. Un intento que llega al SAT cuenta aunque el SAT no responda.
      *
      * POST /v1/tax_ids/validate
      *

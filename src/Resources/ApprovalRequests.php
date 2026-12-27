@@ -92,7 +92,9 @@ final class ApprovalRequests
      * uno con personas contesta 403 approval_not_allowed y lo aprueban ellas en la app. Si timbrar
      * pide confirmar un aviso (posible duplicado, cliente en la lista 69-B), contesta 409
      * approval_needs_confirmation con warnings: repítala con sus claves en acknowledged. Si el PAC
-     * no contesta, 202: quedó aprobada y se timbra sola.
+     * no contesta, 202: quedó aprobada y se timbra sola. Si ya se está timbrando, o un envío
+     * anterior sin respuesta aún se revisa, 409 request_in_progress: repítala cuando diga
+     * Retry-After.
      *
      * POST /v1/approval_requests/{id}/approve
      *

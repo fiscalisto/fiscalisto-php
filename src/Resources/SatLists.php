@@ -21,9 +21,10 @@ final class SatLists
     /**
      * Revisar un RFC en las listas del SAT
      *
-     * Si el RFC aparece en la lista 69-B (operaciones simuladas), 69-B Bis o del art. 69 (no
-     * localizados, créditos firmes, exigibles, cancelados, sentencias, CSD sin efectos). Las
-     * listas se actualizan cada día con los archivos del SAT. No usa timbres.
+     * Busca el RFC en las listas de los artículos 69 (incluye no localizados, adeudos y CSD sin
+     * efectos), 69-B (operaciones simuladas) y 69-B Bis (pérdidas fiscales). Se actualizan a
+     * diario. En producción, esta consulta y la revisión por lote comparten el consumo de 1 timbre
+     * por cada grupo de hasta 10 RFC revisados al mes. En pruebas no usa timbres.
      *
      * GET /v1/sat_lists/{tax_id}
      *
@@ -52,8 +53,10 @@ final class SatLists
     /**
      * Revisar varios RFC en las listas del SAT
      *
-     * Hasta 1,000 RFC en una solicitud, en el mismo orden en que los mandó (sin repetidos). No usa
-     * timbres.
+     * Revisa hasta 1,000 RFC en la misma solicitud y los devuelve en el orden recibido, sin
+     * duplicados. En producción, cada RFC distinto del lote cuenta una vez hacia el consumo de 1
+     * timbre por cada grupo de hasta 10 RFC revisados al mes. El contador se comparte con la
+     * consulta individual. En pruebas no usa timbres.
      *
      * POST /v1/sat_lists/check
      *

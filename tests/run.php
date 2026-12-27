@@ -222,6 +222,28 @@ test('las listas recorren todas las páginas', function (): void {
     same(1, count($fake->client()->customers->list()->toArray(1)));
 });
 
+test('los borradores conservan los filtros y avanzan con el cursor de la página', function (): void {
+    $fake = new Fake([
+        answer(200, ['object' => 'list', 'data' => [['id' => 'inv_2']], 'has_more' => true, 'next_cursor' => 'draft+/=']),
+        answer(200, ['object' => 'list', 'data' => [['id' => 'inv_1']], 'has_more' => false]),
+    ]);
+    $list = $fake->client()->invoices->list(['status' => 'draft', 'limit' => 1]);
+    same('draft+/=', $list['next_cursor']);
+    same(['inv_2', 'inv_1'], array_column($list->toArray(), 'id'));
+    same(2, count($fake->requests));
+    same(true, str_ends_with($fake->requests[1]['url'], '/v1/invoices?status=draft&limit=1&starting_after=draft%2B%2F%3D'));
+});
+
+test('ending_before avanza con el primer id aunque haya un cursor', function (): void {
+    $fake = new Fake([
+        answer(200, ['object' => 'list', 'data' => [['id' => 'evt_3'], ['id' => 'evt_2']], 'has_more' => true, 'next_cursor' => 'ignored']),
+        answer(200, ['object' => 'list', 'data' => [['id' => 'evt_4']], 'has_more' => false]),
+    ]);
+    $list = $fake->client()->events->list(['ending_before' => 'evt_1', 'limit' => 2]);
+    same(['evt_2', 'evt_3', 'evt_4'], array_column($list->toArray(), 'id'));
+    same(true, str_ends_with($fake->requests[1]['url'], '?ending_before=evt_3&limit=2'));
+});
+
 // In the published repository the shared fixtures sit in fixtures/ next to the code.
 function fixture(string $name): mixed
 {

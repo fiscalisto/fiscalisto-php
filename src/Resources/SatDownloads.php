@@ -50,14 +50,17 @@ final class SatDownloads
      *     livemode: bool,
      *     object: 'sat_download',
      *     issuer: string,
+     *     origin: 'api'|'manual'|'scheduled'|'sync_now'|'history'|'review',
      *     direction: 'received'|'issued',
+     *     by_uuid: bool,
      *     from: string|null,
      *     to: string|null,
      *     type: 'I'|'E'|'P'|'T'|'N'|null,
      *     counterparty_tax_id: string|null,
      *     uuid: string|null,
-     *     status: 'processing'|'completed'|'failed',
+     *     status: 'processing'|'completed'|'failed'|'stalled'|'ready_in_app',
      *     new_invoices: int|null,
+     *     partial: bool,
      *     error: string|null,
      *     error_cause: 'sat_unavailable'|'sat_refused'|'account'|'internal'|null,
      *     error_code: 'cfdi_limit_reached'|'issuer_storage_full'|'too_many_cfdis'|'insufficient_balance'|null,
@@ -76,7 +79,9 @@ final class SatDownloads
     /**
      * Listar descargas del SAT
      *
-     * Las descargas pedidas al SAT, las más recientes primero, con su estado.
+     * Las solicitudes más recientes primero. Por omisión solo muestra las de la API. Una llave
+     * restringida necesita lectura de sat_downloads. En un RFC de su empresa, quien creó la llave
+     * debe trabajar con ese RFC y tener sat:ver.
      *
      * GET /v1/sat_downloads
      *
@@ -84,13 +89,14 @@ final class SatDownloads
      *     limit?: int,
      *     starting_after?: string,
      *     issuer?: string,
+     *     include_app?: bool,
      *     'created[gte]'?: string,
      *     'created[gt]'?: string,
      *     'created[lte]'?: string,
      *     'created[lt]'?: string,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'sat_download', issuer: string, direction: 'received'|'issued', from: string|null, to: string|null, type: 'I'|'E'|'P'|'T'|'N'|null, counterparty_tax_id: string|null, uuid: string|null, status: 'processing'|'completed'|'failed', new_invoices: int|null, error: string|null, error_cause: 'sat_unavailable'|'sat_refused'|'account'|'internal'|null, error_code: 'cfdi_limit_reached'|'issuer_storage_full'|'too_many_cfdis'|'insufficient_balance'|null, created_at: string|null, completed_at: string|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'sat_download', issuer: string, origin: 'api'|'manual'|'scheduled'|'sync_now'|'history'|'review', direction: 'received'|'issued', by_uuid: bool, from: string|null, to: string|null, type: 'I'|'E'|'P'|'T'|'N'|null, counterparty_tax_id: string|null, uuid: string|null, status: 'processing'|'completed'|'failed'|'stalled'|'ready_in_app', new_invoices: int|null, partial: bool, error: string|null, error_cause: 'sat_unavailable'|'sat_refused'|'account'|'internal'|null, error_code: 'cfdi_limit_reached'|'issuer_storage_full'|'too_many_cfdis'|'insufficient_balance'|null, created_at: string|null, completed_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/descargas-del-sat/list-sat-downloads
      */
@@ -101,10 +107,44 @@ final class SatDownloads
     }
 
     /**
+     * Consultar qué XML faltan del SAT
+     *
+     * Solo para un emisor propio (type own) en producción. Muestra los CFDI y las retenciones
+     * vigentes que el SAT ya listó y cuyo XML falta, además de los días pendientes de revisión.
+     * Respeta los permisos de quien creó la llave. No consulta al SAT ni inicia descargas.
+     *
+     * GET /v1/sat_downloads/missing
+     *
+     * @param array{issuer: string, limit?: int} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'missing_sat_documents',
+     *     livemode: true,
+     *     issuer: string,
+     *     tax_id: string,
+     *     scope: array{issued: bool, received: bool, issued_payroll: bool, retentions: bool},
+     *     total: int,
+     *     truncated: bool,
+     *     documents: list<array{kind: 'issued'|'received'|'retention', uuid: string, date: string|null, issuer_tax_id: string|null, recipient_tax_id: string|null, amount: float|int|null, status: 'out_of_range'|'vault_full'|'upload_xml'|'efirma_required'|'retry_pending'|'scheduled'|'requested', next_step: string}>,
+     *     uncounted_total: int,
+     *     uncounted_truncated: bool,
+     *     uncounted_ranges: list<array{direction: 'issued'|'received', from: string, to: string, status: 'out_of_range'|'vault_full'|'upload_xml'|'efirma_required'|'retry_pending'|'scheduled'|'requested', next_step: string}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/descargas-del-sat/get-missing-sat-documents
+     */
+    public function missing(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/sat_downloads/missing', ['query' => $params], $options);
+    }
+
+    /**
      * Ver una descarga del SAT
      *
-     * Una descarga del SAT: su periodo, su estado y cuántos CFDI trajo. Al terminar llega
-     * sat_download.completed.
+     * Consulte el periodo, estado y número de facturas nuevas con el id de la lista, también para
+     * descargas de la aplicación. Solo las solicitudes por API generan los eventos
+     * sat_download.completed y sat_download.failed.
      *
      * GET /v1/sat_downloads/{id}
      *
@@ -115,14 +155,17 @@ final class SatDownloads
      *     livemode: bool,
      *     object: 'sat_download',
      *     issuer: string,
+     *     origin: 'api'|'manual'|'scheduled'|'sync_now'|'history'|'review',
      *     direction: 'received'|'issued',
+     *     by_uuid: bool,
      *     from: string|null,
      *     to: string|null,
      *     type: 'I'|'E'|'P'|'T'|'N'|null,
      *     counterparty_tax_id: string|null,
      *     uuid: string|null,
-     *     status: 'processing'|'completed'|'failed',
+     *     status: 'processing'|'completed'|'failed'|'stalled'|'ready_in_app',
      *     new_invoices: int|null,
+     *     partial: bool,
      *     error: string|null,
      *     error_cause: 'sat_unavailable'|'sat_refused'|'account'|'internal'|null,
      *     error_code: 'cfdi_limit_reached'|'issuer_storage_full'|'too_many_cfdis'|'insufficient_balance'|null,

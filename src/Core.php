@@ -11,7 +11,7 @@ namespace Fiscalisto;
  */
 abstract class Core
 {
-    public const VERSION = '0.1.265';
+    public const VERSION = '0.1.266';
     public const DEFAULT_BASE_URL = 'https://api.fiscalisto.com';
     /** La versión de la API para la que se hizo este SDK (cabecera Fiscalisto-Version). */
     public const API_VERSION = '2026-12-24';
@@ -195,7 +195,7 @@ abstract class Core
             if ($cursor !== null) {
                 $query[$forward ? 'ending_before' : 'starting_after'] = $cursor;
             }
-            /** @var array{object: string, data: list<array<string, mixed>>, has_more: bool, url: string} */
+            /** @var array{object: string, data: list<array<string, mixed>>, has_more: bool, next_cursor?: string, url: string} */
             return $this->request('GET', $path, ['query' => $query], $options);
         }, $forward);
     }

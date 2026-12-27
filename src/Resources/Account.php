@@ -75,4 +75,32 @@ final class Account
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('POST', '/v1/account', ['body' => $params, 'idempotent' => true], $options);
     }
+
+    /**
+     * Consultar el uso y los límites de la API
+     *
+     * Muestra cuántas solicitudes y operaciones quedan en la cuenta. Los límites diarios siguen el
+     * modo de la llave. La ventana móvil siempre cuenta producción. Use una llave con lectura de
+     * Cuenta y sin límite de emisores. Quien la creó debe ser miembro activo, poder ver el plan y
+     * tener acceso a todos los RFC y sucursales. Si un asistente abrió la cuenta, primero complete
+     * el registro. En producción, esta consulta también cuenta para la cuota de solicitudes.
+     *
+     * GET /v1/usage
+     *
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'api_usage',
+     *     livemode: bool,
+     *     live_requests: array{days: int, from: string, through: string, used: int, limit: int|null, remaining: int|null, policy: 'blocked'|'throttled'|'unlimited', planned: int, manual: array<string, mixed>|null},
+     *     live_services: array{month: string, items: list<array<string, mixed>>},
+     *     daily: array{day: string, resets_at: string, metrics: list<array<string, mixed>>},
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/cuenta/get-api-usage
+     */
+    public function usage(array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/usage', [], $options);
+    }
 }

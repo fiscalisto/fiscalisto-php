@@ -252,7 +252,8 @@ final class RecurringInvoices
      *
      * Timbra el periodo que ya toca (next_invoice_on es hoy o antes) sin esperar su hora. Si no
      * toca aún, 409 recurring_not_due. Si la hora llega mientras tanto, no se timbra dos veces: es
-     * el mismo periodo.
+     * el mismo periodo. Si ya se está timbrando, o un envío anterior sin respuesta aún se revisa,
+     * 409 request_in_progress: repítala cuando diga Retry-After.
      *
      * POST /v1/recurring_invoices/{id}/run
      *
@@ -297,12 +298,13 @@ final class RecurringInvoices
      *     cancellation: array{status: string|null, motive: string|null, substitution: string|null, canceled_at: string|null, next_attempt_at: string|null, error: string|null}|null,
      *     email: array{to: string|null, cc: string|null, sent_at: string|null, status: 'sent'|'delayed'|'delivered'|'opened'|'bounced'|'complained', recipients: list<array<string, mixed>>}|null,
      *     error: array{message: string, sat_code: string|null, raw: string}|null,
+     *     processing_reason?: string,
      *     recurring_invoice: string|null,
      *     tickets: list<string>,
      *     origin: array{type: 'app'|'api'|'assistant'|'point_of_sale'|'autofactura'|'invoice_link'|'quote'|'recurring_invoice'|'global_invoice', name: string|null}|null,
      *     created_at: string|null,
      *     metadata: array<string, mixed>,
-     *     draft?: array{updated_at: string|null, awaiting_approval: bool, stamping: bool, scheduled_at: string|null, send_email: bool, email_cc: string|null},
+     *     draft?: array{updated_at: string|null, awaiting_approval: bool, stamping: bool, scheduled_at: string|null, currency_pending: bool, schedule_failed: bool, send_email: bool, email_cc: string|null},
      *     warnings?: list<string>,
      *     email_pending?: true,
      *     email_error?: string,

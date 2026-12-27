@@ -22,7 +22,9 @@ final class WebhookEndpoints
     /**
      * Crear un webhook
      *
-     * La respuesta trae el secreto de firma (secret) una sola vez.
+     * La respuesta trae el secreto de firma (secret) una sola vez. Las suscripciones a
+     * purchase_order.* exigen permiso para leer órdenes y costos de todos los RFC y sucursales. Si
+     * falta, «*» omite esos eventos y pedirlos por nombre devuelve 403.
      *
      * POST /v1/webhook_endpoints
      *

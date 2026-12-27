@@ -113,7 +113,8 @@ final class EmployeeDocuments
      * Subir un archivo al expediente
      *
      * Guarda un archivo del empleado, como su identificación, o un documento que ya se firmó en
-     * papel. Uno en papel queda con el estado paper, nunca como firmado en Fiscalisto.
+     * papel. Uno en papel queda con el estado paper, nunca como firmado en Fiscalisto. Los
+     * certificados médicos (medico) se suben en la app: ninguna llave los abre, guarda ni quita.
      *
      * POST /v1/employee_documents/upload
      *
@@ -441,7 +442,7 @@ final class EmployeeDocuments
      * Descargar un documento
      *
      * El PDF con las firmas y la huella del texto, el mismo que descarga el empleado. De un
-     * archivo subido, ese archivo.
+     * archivo subido, ese archivo, menos los certificados médicos: ninguna llave los abre.
      *
      * GET /v1/employee_documents/{id}/file
      *

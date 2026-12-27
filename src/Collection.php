@@ -14,19 +14,21 @@ namespace Fiscalisto;
  */
 final class Collection implements \IteratorAggregate, \ArrayAccess
 {
-    /** @var array{object: string, data: list<T>, has_more: bool, url: string}|null */
+    /** @var array{object: string, data: list<T>, has_more: bool, next_cursor?: string, url: string}|null */
     private ?array $first = null;
 
-    /** @param \Closure(?string): array{object: string, data: list<T>, has_more: bool, url: string} $page */
-    /** $forward: with ending_before, pages go to newer ones, each read oldest first. */
+    /**
+     * @param \Closure(?string): array{object: string, data: list<T>, has_more: bool, next_cursor?: string, url: string} $page
+     * @param bool $forward With ending_before, pages go to newer ones, each read oldest first.
+     */
     public function __construct(private readonly \Closure $page, private readonly bool $forward = false)
     {
     }
 
     /**
-     * La primera página, como la contesta la API (object, data, has_more, url).
+     * La primera página como la contesta la API.
      *
-     * @return array{object: string, data: list<T>, has_more: bool, url: string}
+     * @return array{object: string, data: list<T>, has_more: bool, next_cursor?: string, url: string}
      */
     public function firstPage(): array
     {
@@ -54,11 +56,14 @@ final class Collection implements \IteratorAggregate, \ArrayAccess
             if (!$page['has_more'] || $last === null) {
                 return;
             }
-            $id = $last['id'] ?? null;
-            if (!is_string($id)) {
+            $cursor = $this->forward ? null : ($page['next_cursor'] ?? null);
+            if (!is_string($cursor) || $cursor === '') {
+                $cursor = $last['id'] ?? null;
+            }
+            if (!is_string($cursor)) {
                 return;
             }
-            $page = ($this->page)($id);
+            $page = ($this->page)($cursor);
         }
     }
 

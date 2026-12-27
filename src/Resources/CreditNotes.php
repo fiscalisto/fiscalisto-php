@@ -24,7 +24,9 @@ final class CreditNotes
      * Un egreso (tipo E) relacionado 01 (o 03, devolución) a una factura, con su IVA y
      * retenciones. Mande amount (antes de impuestos, repartido entre toda la factura), total (con
      * impuestos) o items (las unidades o el descuento de ciertos conceptos). Nunca acredita más de
-     * lo que queda de la factura ni de cada concepto.
+     * lo que queda de la factura ni de cada concepto. Los importes de amount, total e
+     * items[].amount se redondean a la moneda de la factura. Las diferencias de 0.000001 o más se
+     * informan en warnings.
      *
      * POST /v1/credit_notes
      *
@@ -85,12 +87,13 @@ final class CreditNotes
      *     cancellation: array{status: string|null, motive: string|null, substitution: string|null, canceled_at: string|null, next_attempt_at: string|null, error: string|null}|null,
      *     email: array{to: string|null, cc: string|null, sent_at: string|null, status: 'sent'|'delayed'|'delivered'|'opened'|'bounced'|'complained', recipients: list<array<string, mixed>>}|null,
      *     error: array{message: string, sat_code: string|null, raw: string}|null,
+     *     processing_reason?: string,
      *     recurring_invoice: string|null,
      *     tickets: list<string>,
      *     origin: array{type: 'app'|'api'|'assistant'|'point_of_sale'|'autofactura'|'invoice_link'|'quote'|'recurring_invoice'|'global_invoice', name: string|null}|null,
      *     created_at: string|null,
      *     metadata: array<string, mixed>,
-     *     draft?: array{updated_at: string|null, awaiting_approval: bool, stamping: bool, scheduled_at: string|null, send_email: bool, email_cc: string|null},
+     *     draft?: array{updated_at: string|null, awaiting_approval: bool, stamping: bool, scheduled_at: string|null, currency_pending: bool, schedule_failed: bool, send_email: bool, email_cc: string|null},
      *     warnings?: list<string>,
      *     email_pending?: true,
      *     email_error?: string,
@@ -111,7 +114,9 @@ final class CreditNotes
      *
      * El mismo cuerpo y las mismas revisiones que POST /v1/credit_notes, sin timbrar: los
      * conceptos, los impuestos y el total de la nota, y el XML sin sellar. No pide Idempotency-Key
-     * y sirve con una llave de solo lectura.
+     * y sirve con una llave de solo lectura. Los importes de amount, total e items[].amount se
+     * redondean a la moneda de la factura. Las diferencias de 0.000001 o más se informan en
+     * warnings.
      *
      * POST /v1/credit_notes/preview
      *
