@@ -26,14 +26,16 @@ final class SatDeclarations
      * provisionales o definitivas (desde 2022), la anual de persona moral (desde 2019) y las del
      * servicio anterior Declaraciones y pagos, con su PDF, su acuse y sus cifras. La primera
      * consulta trae todos los años que el SAT conserva; las siguientes, este año y el anterior.
-     * Solo consulta: nunca presenta ni firma nada. En producción usa 1 timbre por consulta y se
-     * puede hacer una vez cada 10 minutos por emisor. Contesta 202 en cuanto la acepta (status
-     * processing) y consulta al SAT en segundo plano: sat_refresh.completed o sat_refresh.failed
-     * dicen cómo terminó, y GET /v1/sat_refreshes/{id} también. Su timbre se aparta al aceptarla
-     * (sin timbres contesta 402 de inmediato), se usa cuando el SAT contesta y regresa si no
-     * contesta. Si al terminar queda algo por bajar (result.pending), sigue solo en la siguiente
-     * hora sin otro timbre. En pruebas no se le pregunta al SAT: trae declaraciones de ejemplo al
-     * instante (la consulta ya viene completed y también llega sat_refresh.completed).
+     * Solo consulta: nunca presenta ni firma nada. Los visores del SAT (ingresos, nómina y
+     * precarga de la anual) se piden aparte, con POST /v1/sat_viewers/refresh. En producción usa 1
+     * timbre por consulta y se puede hacer una vez cada 10 minutos por emisor. Contesta 202 en
+     * cuanto la acepta (status processing) y consulta al SAT en segundo plano:
+     * sat_refresh.completed o sat_refresh.failed dicen cómo terminó, y GET /v1/sat_refreshes/{id}
+     * también. Su timbre se aparta al aceptarla (sin timbres contesta 402 de inmediato), se usa
+     * cuando el SAT contesta y regresa si no contesta. Si al terminar queda algo por bajar
+     * (result.pending), sigue solo en la siguiente hora sin otro timbre. En pruebas no se le
+     * pregunta al SAT: trae declaraciones de ejemplo al instante (la consulta ya viene completed y
+     * también llega sat_refresh.completed).
      *
      * POST /v1/sat_declarations/refresh
      *
@@ -44,9 +46,9 @@ final class SatDeclarations
      *     id: string,
      *     livemode: bool,
      *     issuer: string,
-     *     document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox',
+     *     document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox'|'cancellations'|'viewers',
      *     status: 'processing'|'completed'|'failed',
-     *     result: array{found: int, downloaded: int, pending: int, warning: string|null, completes_at: string|null}|array{url: string}|null,
+     *     result: array{found: int, downloaded: int, pending: int, warning: string|null, completes_at: string|null}|array{url: string, viewers: list<'income'|'payroll'|'annual_preload'>}|array{url: string}|null,
      *     error: string|null,
      *     charged: bool,
      *     timbre_held: bool,
@@ -131,9 +133,10 @@ final class SatDeclarations
      *
      * Lo que el SAT precargará en la declaración anual de un emisor persona física, de sus
      * visores: los sueldos o asimilados y el ISR que le retuvieron, por patrón, y las deducciones
-     * personales que toma de sus facturas, con las que podrían deducirse y no toma, y por qué. Se
-     * lee con la e.firma en cada consulta (POST /v1/sat_declarations/refresh), del ejercicio
-     * anterior y del actual; no usa timbres. Un emisor persona moral recibe parameter_invalid.
+     * personales que toma de sus facturas, con las que podrían deducirse y no toma, y por qué.
+     * Trae lo que leyó la última consulta de visores (POST /v1/sat_viewers/refresh), del ejercicio
+     * anterior y del actual; leerlo no usa timbres. Un emisor persona moral recibe
+     * parameter_invalid.
      *
      * GET /v1/sat_declarations/annual_preload
      *
@@ -161,10 +164,10 @@ final class SatDeclarations
      *
      * Lo que el SAT suma de los CFDI de ingreso que el emisor emitió, mes por mes, de su visor de
      * ingresos: subtotal, descuentos y cuántos están vigentes y cancelados. Solo las cifras del
-     * SAT, sin compararlas con las facturas guardadas. Se lee con la e.firma en una consulta (POST
-     * /v1/sat_declarations/refresh), a lo más una vez cada 5 días; no usa timbres. Hoy el SAT lo
-     * ofrece al régimen general de personas morales (601): status dice si hay cifras. Un emisor
-     * persona física recibe parameter_invalid.
+     * SAT, sin compararlas con las facturas guardadas. Trae lo que leyó la última consulta de
+     * visores (POST /v1/sat_viewers/refresh); leerlo no usa timbres. Hoy el SAT lo ofrece al
+     * régimen general de personas morales (601): status dice si hay cifras. Un emisor persona
+     * física recibe parameter_invalid.
      *
      * GET /v1/sat_declarations/income
      *
@@ -195,10 +198,9 @@ final class SatDeclarations
      * Lo que el SAT suma de los recibos de nómina que el emisor timbró como patrón, mes por mes,
      * de su visor de nómina: lo pagado, los trabajadores y el ISR retenido en los recibos junto al
      * que enteró en sus declaraciones. Sueldos y asimilados van por separado. Solo las cifras del
-     * SAT, sin compararlas con los recibos guardados. Se lee con la e.firma en una consulta (POST
-     * /v1/sat_declarations/refresh), del ejercicio anterior y del actual, a lo más una vez cada 5
-     * días; no usa timbres. En un RFC de su propia empresa se lee solo si Fiscalisto tiene recibos
-     * de nómina que emitió en esos años.
+     * SAT, sin compararlas con los recibos guardados. Trae lo que leyó la última consulta de
+     * visores (POST /v1/sat_viewers/refresh), del ejercicio anterior y del actual; leerlo no usa
+     * timbres.
      *
      * GET /v1/sat_declarations/payroll
      *

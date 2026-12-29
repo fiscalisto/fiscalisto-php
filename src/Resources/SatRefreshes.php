@@ -22,8 +22,9 @@ final class SatRefreshes
     /**
      * Listar consultas al SAT
      *
-     * Las consultas al SAT que pidió (declaraciones, opinión de cumplimiento, constancia y buzón),
-     * de la más reciente a la más antigua, con cómo van. No usa timbres.
+     * Las consultas al SAT que pidió (declaraciones, opinión de cumplimiento, constancia, buzón,
+     * CFDI cancelados y visores), de la más reciente a la más antigua, con cómo van. No usa
+     * timbres.
      *
      * GET /v1/sat_refreshes
      *
@@ -31,14 +32,14 @@ final class SatRefreshes
      *     limit?: int,
      *     starting_after?: string,
      *     issuer?: string,
-     *     document?: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox',
+     *     document?: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox'|'cancellations'|'viewers',
      *     'created[gte]'?: string,
      *     'created[gt]'?: string,
      *     'created[lte]'?: string,
      *     'created[lt]'?: string,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{object: 'sat_refresh', id: string, livemode: bool, issuer: string, document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox', status: 'processing'|'completed'|'failed', result: array<string, mixed>|null, error: string|null, charged: bool, timbre_held: bool, created_at: string, completed_at: string|null, refreshed_at: string, next_refresh_at: string, url: string}>
+     * @return Collection<array{object: 'sat_refresh', id: string, livemode: bool, issuer: string, document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox'|'cancellations'|'viewers', status: 'processing'|'completed'|'failed', result: array<string, mixed>|null, error: string|null, charged: bool, timbre_held: bool, created_at: string, completed_at: string|null, refreshed_at: string, next_refresh_at: string, url: string}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/declaraciones-del-sat/list-sat-refreshes
      */
@@ -63,9 +64,9 @@ final class SatRefreshes
      *     id: string,
      *     livemode: bool,
      *     issuer: string,
-     *     document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox',
+     *     document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox'|'cancellations'|'viewers',
      *     status: 'processing'|'completed'|'failed',
-     *     result: array{found: int, downloaded: int, pending: int, warning: string|null, completes_at: string|null}|array{url: string}|null,
+     *     result: array{found: int, downloaded: int, pending: int, warning: string|null, completes_at: string|null}|array{url: string, viewers: list<'income'|'payroll'|'annual_preload'>}|array{url: string}|null,
      *     error: string|null,
      *     charged: bool,
      *     timbre_held: bool,

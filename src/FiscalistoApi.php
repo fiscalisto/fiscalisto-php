@@ -411,6 +411,9 @@ abstract class FiscalistoApi extends Core
     public readonly Resources\SatInvoices $satInvoices;
 
     /** Descargas del SAT. */
+    public readonly Resources\SatCancellations $satCancellations;
+
+    /** Descargas del SAT. */
     public readonly Resources\SatRetentions $satRetentions;
 
     /** Facturas. */
@@ -439,6 +442,9 @@ abstract class FiscalistoApi extends Core
 
     /** Declaraciones del SAT. */
     public readonly Resources\SatDeclarations $satDeclarations;
+
+    /** Declaraciones del SAT. */
+    public readonly Resources\SatViewers $satViewers;
 
     /** Declaraciones del SAT. */
     public readonly Resources\SatRefreshes $satRefreshes;
@@ -724,6 +730,7 @@ abstract class FiscalistoApi extends Core
         $this->satDownloads = new Resources\SatDownloads($this);
         $this->invoiceUploads = new Resources\InvoiceUploads($this);
         $this->satInvoices = new Resources\SatInvoices($this);
+        $this->satCancellations = new Resources\SatCancellations($this);
         $this->satRetentions = new Resources\SatRetentions($this);
         $this->stampQueue = new Resources\StampQueue($this);
         $this->approvalRequests = new Resources\ApprovalRequests($this);
@@ -734,6 +741,7 @@ abstract class FiscalistoApi extends Core
         $this->payeeAccounts = new Resources\PayeeAccounts($this);
         $this->payoutMandates = new Resources\PayoutMandates($this);
         $this->satDeclarations = new Resources\SatDeclarations($this);
+        $this->satViewers = new Resources\SatViewers($this);
         $this->satRefreshes = new Resources\SatRefreshes($this);
         $this->tickets = new Resources\Tickets($this);
         $this->globalInvoices = new Resources\GlobalInvoices($this);
