@@ -35,6 +35,7 @@ final class Account
      *     latest_api_version: string,
      *     key: array{id: string, name: string, issuers: list<string>|null, read_only: bool, permissions: array<string, mixed>|null, allowed_ips: list<string>|null, expires_at: string|null, sandbox: string|null},
      *     limits: array{window_seconds: int, requests: int, stamps_per_issuer: int, retention_batch_stamps_per_issuer: int, retention_batch_items: int, retention_batch_only_events: bool, event_retention_days: int, test_stamps_per_day: int},
+     *     go_live: array{ready: bool, missing: list<'issuer'|'certificate'|'efirma'|'tax_profile'|'key'|'timbres'>, url: string}|null,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/cuenta/get-account
@@ -66,6 +67,7 @@ final class Account
      *     latest_api_version: string,
      *     key: array{id: string, name: string, issuers: list<string>|null, read_only: bool, permissions: array<string, mixed>|null, allowed_ips: list<string>|null, expires_at: string|null, sandbox: string|null},
      *     limits: array{window_seconds: int, requests: int, stamps_per_issuer: int, retention_batch_stamps_per_issuer: int, retention_batch_items: int, retention_batch_only_events: bool, event_retention_days: int, test_stamps_per_day: int},
+     *     go_live: array{ready: bool, missing: list<'issuer'|'certificate'|'efirma'|'tax_profile'|'key'|'timbres'>, url: string}|null,
      * }
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/cuenta/update-account
