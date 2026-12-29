@@ -93,6 +93,7 @@ final class Account
      *     livemode: bool,
      *     live_requests: array{days: int, from: string, through: string, used: int, limit: int|null, remaining: int|null, policy: 'blocked'|'throttled'|'unlimited', planned: int, manual: array<string, mixed>|null},
      *     live_services: array{month: string, items: list<array<string, mixed>>},
+     *     order_balance: array{month: string, resets_on: string, included: int, used: int, remaining: int, prepaid: int, threshold: int, channels: list<array<string, mixed>>, can_buy: bool}|null,
      *     daily: array{day: string, resets_at: string, metrics: list<array<string, mixed>>},
      * }
      * @throws FiscalistoException
@@ -102,5 +103,30 @@ final class Account
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('GET', '/v1/usage', [], $options);
+    }
+
+    /**
+     * Consultar la simulación de automatizaciones
+     *
+     * Consulte el mes de la empresa titular sin descontar timbres. Use una llave con lectura de
+     * Cuenta sin límite de emisores. Quien la creó debe administrar el plan y tener acceso a todos
+     * los RFC y sucursales. En pruebas, sin plan de pago propio o en una cuenta API independiente,
+     * simulation es null. En producción cuenta para la cuota de solicitudes.
+     *
+     * GET /v1/usage/automations
+     *
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'automation_usage',
+     *     livemode: bool,
+     *     simulation: array{mode: 'simulation', month: string, plan: string, prepaid?: array<string, mixed>, capacity?: list<array<string, mixed>>, limits?: list<array<string, mixed>>, purchases?: list<array<string, mixed>>, sales: array<string, mixed>, readings: array<string, mixed>|null, questions: array<string, mixed>, mail: int, integrations: list<array<string, mixed>>}|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/cuenta/get-automation-usage
+     */
+    public function automationUsage(array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/usage/automations', [], $options);
     }
 }

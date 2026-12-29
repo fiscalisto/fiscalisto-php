@@ -20,23 +20,25 @@ final class SatDownloads
     }
 
     /**
-     * Pedirle al SAT las facturas de un emisor
+     * Pedirle al SAT las facturas o retenciones de un emisor
      *
      * La descarga masiva del SAT: las facturas que el emisor recibió (o emitió) en un periodo de
-     * hasta un año, con su XML. Contesta 202 de inmediato; el SAT tarda de minutos a horas y al
-     * terminar llega sat_download.completed (o sat_download.failed) y las facturas quedan en GET
-     * /v1/sat_invoices. En producción necesita la e.firma guardada del emisor; en pruebas no se le
-     * pregunta al SAT: la descarga trae facturas de ejemplo al instante. En producción usa 1
-     * timbre por cada 100 CFDI que trae (al menos 1). Si el SAT rechaza la solicitud inicial, se
-     * devuelven el timbre y la descarga del límite diario. Si la acepta, conserva el cargo aunque
-     * falle al prepararla, salvo que no quepa completa en su espacio para CFDI o pase del máximo
-     * del SAT (200,000 por solicitud): entonces no se descarga nada, se devuelven los timbres y
-     * error_code dice por qué.
+     * hasta un año, con su XML, o sus constancias de retenciones con document retentions. Contesta
+     * 202 de inmediato; el SAT tarda de minutos a horas y al terminar llega sat_download.completed
+     * (o sat_download.failed). Las facturas quedan en GET /v1/sat_invoices y las constancias en
+     * GET /v1/sat_retentions. En producción necesita la e.firma guardada del emisor; en pruebas no
+     * se le pregunta al SAT: la descarga trae comprobantes de ejemplo al instante. En producción
+     * usa 1 timbre por cada 100 CFDI que trae (al menos 1). Si el SAT rechaza la solicitud
+     * inicial, se devuelven el timbre y la descarga del límite diario. Si la acepta, conserva el
+     * cargo aunque falle al prepararla, salvo que no quepa completa en su espacio para CFDI o pase
+     * del máximo del SAT (200,000 por solicitud): entonces no se descarga nada, se devuelven los
+     * timbres y error_code dice por qué.
      *
      * POST /v1/sat_downloads
      *
      * @param array{
      *     issuer?: string,
+     *     document?: 'invoices'|'retentions',
      *     direction?: 'received'|'issued',
      *     from: string,
      *     to: string,
@@ -51,6 +53,7 @@ final class SatDownloads
      *     object: 'sat_download',
      *     issuer: string,
      *     origin: 'api'|'manual'|'scheduled'|'sync_now'|'history'|'review',
+     *     document: 'invoices'|'retentions',
      *     direction: 'received'|'issued',
      *     by_uuid: bool,
      *     from: string|null,
@@ -96,7 +99,7 @@ final class SatDownloads
      *     'created[lt]'?: string,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'sat_download', issuer: string, origin: 'api'|'manual'|'scheduled'|'sync_now'|'history'|'review', direction: 'received'|'issued', by_uuid: bool, from: string|null, to: string|null, type: 'I'|'E'|'P'|'T'|'N'|null, counterparty_tax_id: string|null, uuid: string|null, status: 'processing'|'completed'|'failed'|'stalled'|'ready_in_app', new_invoices: int|null, partial: bool, error: string|null, error_cause: 'sat_unavailable'|'sat_refused'|'account'|'internal'|null, error_code: 'cfdi_limit_reached'|'issuer_storage_full'|'too_many_cfdis'|'insufficient_balance'|null, created_at: string|null, completed_at: string|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'sat_download', issuer: string, origin: 'api'|'manual'|'scheduled'|'sync_now'|'history'|'review', document: 'invoices'|'retentions', direction: 'received'|'issued', by_uuid: bool, from: string|null, to: string|null, type: 'I'|'E'|'P'|'T'|'N'|null, counterparty_tax_id: string|null, uuid: string|null, status: 'processing'|'completed'|'failed'|'stalled'|'ready_in_app', new_invoices: int|null, partial: bool, error: string|null, error_cause: 'sat_unavailable'|'sat_refused'|'account'|'internal'|null, error_code: 'cfdi_limit_reached'|'issuer_storage_full'|'too_many_cfdis'|'insufficient_balance'|null, created_at: string|null, completed_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/descargas-del-sat/list-sat-downloads
      */
@@ -142,8 +145,8 @@ final class SatDownloads
     /**
      * Ver una descarga del SAT
      *
-     * Consulte el periodo, estado y número de facturas nuevas con el id de la lista, también para
-     * descargas de la aplicación. Solo las solicitudes por API generan los eventos
+     * Consulte el periodo, estado y número de comprobantes nuevos con el id de la lista, también
+     * para descargas de la aplicación. Solo las solicitudes por API generan los eventos
      * sat_download.completed y sat_download.failed.
      *
      * GET /v1/sat_downloads/{id}
@@ -156,6 +159,7 @@ final class SatDownloads
      *     object: 'sat_download',
      *     issuer: string,
      *     origin: 'api'|'manual'|'scheduled'|'sync_now'|'history'|'review',
+     *     document: 'invoices'|'retentions',
      *     direction: 'received'|'issued',
      *     by_uuid: bool,
      *     from: string|null,

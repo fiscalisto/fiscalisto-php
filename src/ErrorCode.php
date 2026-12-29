@@ -390,6 +390,9 @@ final class ErrorCode
     /** La oportunidad no se pudo guardar así: su etapa ya no existe, falta el motivo de una venta perdida, quien la atiende no puede hacerlo en ese RFC y sucursal, o está descartada. El mensaje dice por qué. */
     public const OPPORTUNITY_INVALID = 'opportunity_invalid';
 
+    /** Faltan operaciones para guardar órdenes de compra o pedidos de venta. Consulte order_balance en GET /v1/usage. Espere a la renovación mensual o pida a un administrador que recargue el saldo. Los timbres se cuentan aparte. */
+    public const ORDER_BALANCE_EXHAUSTED = 'order_balance_exhausted';
+
     /** El organigrama no lo permite: el mensaje dice por qué (un jefe que le reporta a esa persona, un área dentro de sí misma, un nombre repetido). */
     public const ORG_CHART_INVALID = 'org_chart_invalid';
 

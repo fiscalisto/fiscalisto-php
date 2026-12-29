@@ -157,6 +157,39 @@ final class SatDeclarations
     }
 
     /**
+     * Ver los ingresos de una persona moral según el SAT
+     *
+     * Lo que el SAT suma de los CFDI de ingreso que el emisor emitió, mes por mes, de su visor de
+     * ingresos: subtotal, descuentos y cuántos están vigentes y cancelados. Solo las cifras del
+     * SAT, sin compararlas con las facturas guardadas. Se lee con la e.firma en una consulta (POST
+     * /v1/sat_declarations/refresh), a lo más una vez cada 5 días; no usa timbres. Hoy el SAT lo
+     * ofrece al régimen general de personas morales (601): status dice si hay cifras. Un emisor
+     * persona física recibe parameter_invalid.
+     *
+     * GET /v1/sat_declarations/income
+     *
+     * @param array{issuer?: string, year?: int} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'sat_income',
+     *     livemode: bool,
+     *     issuer: string,
+     *     year: int,
+     *     status: 'available'|'no_figures'|'not_read',
+     *     updated_on: string|null,
+     *     read_at: string|null,
+     *     months: list<array{month: int, subtotal: float|int, discount: float|int, active: int, canceled: int}>,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/declaraciones-del-sat/get-sat-income
+     */
+    public function income(array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/sat_declarations/income', ['query' => $params], $options);
+    }
+
+    /**
      * Ver una declaración del SAT
      *
      * Una declaración presentada al SAT, con sus cifras en summary y si ya están su PDF y su
