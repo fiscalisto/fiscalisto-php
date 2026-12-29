@@ -26,7 +26,7 @@ final class Events
      * ninguno (lo que llegó después del último que procesó), mande ending_before con ese evento y
      * repita con el primero de data mientras has_more sea true. Los eventos purchase_order.*
      * incluyen importes y solo se muestran con lectura de órdenes y acceso a los costos de todas
-     * las sucursales del RFC.
+     * las sucursales del RFC. Una llave limitada a algunos emisores ve solo los de sus emisores.
      *
      * GET /v1/events
      *

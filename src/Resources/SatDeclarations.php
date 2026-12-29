@@ -190,6 +190,43 @@ final class SatDeclarations
     }
 
     /**
+     * Ver la nómina de un patrón según el SAT
+     *
+     * Lo que el SAT suma de los recibos de nómina que el emisor timbró como patrón, mes por mes,
+     * de su visor de nómina: lo pagado, los trabajadores y el ISR retenido en los recibos junto al
+     * que enteró en sus declaraciones. Sueldos y asimilados van por separado. Solo las cifras del
+     * SAT, sin compararlas con los recibos guardados. Se lee con la e.firma en una consulta (POST
+     * /v1/sat_declarations/refresh), del ejercicio anterior y del actual, a lo más una vez cada 5
+     * días; no usa timbres. En un RFC de su propia empresa se lee solo si Fiscalisto tiene recibos
+     * de nómina que emitió en esos años.
+     *
+     * GET /v1/sat_declarations/payroll
+     *
+     * @param array{issuer?: string, year?: int} $params
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'sat_payroll',
+     *     livemode: bool,
+     *     issuer: string,
+     *     year: int,
+     *     status: 'available'|'no_figures'|'not_read',
+     *     updated_on: string|null,
+     *     read_at: string|null,
+     *     totals: array{paid: float|int|null, isr_withheld: float|null, isr_remitted: float|null, isr_difference: float|null, employees: int|null, exempt: float|null, subsidy_caused: float|null, subsidy_paid: float|null}|null,
+     *     salaries: list<array{month: int, paid: float|int|null, isr_withheld: float|int|null, isr_remitted: float|int|null, isr_difference: float|int|null, employees: int|null, exempt: float|int|null}>,
+     *     assimilated_salaries: list<array{month: int, paid: float|int|null, isr_withheld: float|int|null, isr_remitted: float|int|null, isr_difference: float|int|null, employees: int|null}>,
+     *     receipts: array{active: int, canceled: int}|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/declaraciones-del-sat/get-sat-payroll
+     */
+    public function payroll(array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/sat_declarations/payroll', ['query' => $params], $options);
+    }
+
+    /**
      * Ver una declaración del SAT
      *
      * Una declaración presentada al SAT, con sus cifras en summary y si ya están su PDF y su
