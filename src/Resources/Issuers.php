@@ -721,7 +721,7 @@ final class Issuers
      *     id: string,
      *     livemode: bool,
      *     issuer: string,
-     *     document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox'|'cancellations'|'viewers',
+     *     document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox'|'cancellations'|'viewers'|'imss_compliance_opinion',
      *     status: 'processing'|'completed'|'failed',
      *     result: array{found: int, downloaded: int, pending: int, warning: string|null, completes_at: string|null}|array{url: string, viewers: list<'income'|'payroll'|'annual_preload'>}|array{url: string}|null,
      *     error: string|null,
@@ -759,6 +759,105 @@ final class Issuers
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
         return $this->client->request('GET', '/v1/issuers/' . rawurlencode($id) . '/compliance_opinion/pdf', ['as' => 'bytes'], $options);
+    }
+
+    /**
+     * Ver la opinión de cumplimiento del IMSS
+     *
+     * La última opinión que trajo del Buzón IMSS: positiva, negativa o sin opinión, con su
+     * vigencia y los trabajadores activos. result es null hasta la primera consulta. No usa
+     * timbres.
+     *
+     * GET /v1/issuers/{id}/imss_compliance_opinion
+     *
+     * @param string $id
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'imss_compliance_opinion',
+     *     livemode: bool,
+     *     issuer: string,
+     *     result: 'positive'|'negative'|'no_opinion'|null,
+     *     folio: string|null,
+     *     issued_at: string|null,
+     *     valid_until: string|null,
+     *     valid: bool,
+     *     active_workers: int|null,
+     *     pdf: bool,
+     *     checked_at: string|null,
+     *     last_error: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-imss-compliance-opinion
+     */
+    public function imssComplianceOpinion(string $id, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/issuers/' . rawurlencode($id) . '/imss_compliance_opinion', [], $options);
+    }
+
+    /**
+     * Pedir la opinión de cumplimiento al IMSS
+     *
+     * La pide en el Buzón IMSS con la e.firma guardada del emisor (POST /v1/issuers/{id}/efirma
+     * con keep_for_downloads: true); llega a GET /v1/issuers/{id}/imss_compliance_opinion. Mande
+     * owner_authorized: true para confirmar que el titular de la e.firma lo autorizó. Si el RFC es
+     * de una empresa de Fiscalisto, un administrador debe haberlo autorizado además en
+     * Cumplimiento SAT. Cada consulta deja una opinión nueva en el historial del IMSS, vigente
+     * solo ese día. 1 timbre en producción, una vez cada 10 minutos. Contesta 202 en cuanto la
+     * acepta (status processing) y consulta en segundo plano: sat_refresh.completed o
+     * sat_refresh.failed dicen cómo terminó, y GET /v1/sat_refreshes/{id} también. Su timbre se
+     * aparta al aceptarla (sin timbres contesta 402 de inmediato), se usa cuando el IMSS entrega
+     * la opinión, cualquiera que sea su sentido, y regresa si no la entrega. En pruebas da una
+     * positiva de ejemplo al instante, sin e.firma.
+     *
+     * POST /v1/issuers/{id}/imss_compliance_opinion/refresh
+     *
+     * @param string $id
+     * @param array{owner_authorized: true} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'sat_refresh',
+     *     id: string,
+     *     livemode: bool,
+     *     issuer: string,
+     *     document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox'|'cancellations'|'viewers'|'imss_compliance_opinion',
+     *     status: 'processing'|'completed'|'failed',
+     *     result: array{found: int, downloaded: int, pending: int, warning: string|null, completes_at: string|null}|array{url: string, viewers: list<'income'|'payroll'|'annual_preload'>}|array{url: string}|null,
+     *     error: string|null,
+     *     charged: bool,
+     *     timbre_held: bool,
+     *     created_at: string,
+     *     completed_at: string|null,
+     *     refreshed_at: string,
+     *     next_refresh_at: string,
+     *     url: string,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/refresh-imss-compliance-opinion
+     */
+    public function refreshImssComplianceOpinion(string $id, array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/issuers/' . rawurlencode($id) . '/imss_compliance_opinion/refresh', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Descargar el PDF de la opinión de cumplimiento del IMSS
+     *
+     * El PDF de la última opinión, como lo da el IMSS. No usa timbres.
+     *
+     * GET /v1/issuers/{id}/imss_compliance_opinion/pdf
+     *
+     * @param string $id
+     * @param array{timeout?: float|int, max_retries?: int} $options
+     * @return string Los bytes del PDF.
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/cumplimiento-sat/get-imss-compliance-opinion-pdf
+     */
+    public function imssComplianceOpinionPdf(string $id, array $options = []): string
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('GET', '/v1/issuers/' . rawurlencode($id) . '/imss_compliance_opinion/pdf', ['as' => 'bytes'], $options);
     }
 
     /**
@@ -814,7 +913,7 @@ final class Issuers
      *     id: string,
      *     livemode: bool,
      *     issuer: string,
-     *     document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox'|'cancellations'|'viewers',
+     *     document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox'|'cancellations'|'viewers'|'imss_compliance_opinion',
      *     status: 'processing'|'completed'|'failed',
      *     result: array{found: int, downloaded: int, pending: int, warning: string|null, completes_at: string|null}|array{url: string, viewers: list<'income'|'payroll'|'annual_preload'>}|array{url: string}|null,
      *     error: string|null,
@@ -875,7 +974,7 @@ final class Issuers
      *     id: string,
      *     livemode: bool,
      *     issuer: string,
-     *     document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox'|'cancellations'|'viewers',
+     *     document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox'|'cancellations'|'viewers'|'imss_compliance_opinion',
      *     status: 'processing'|'completed'|'failed',
      *     result: array{found: int, downloaded: int, pending: int, warning: string|null, completes_at: string|null}|array{url: string, viewers: list<'income'|'payroll'|'annual_preload'>}|array{url: string}|null,
      *     error: string|null,

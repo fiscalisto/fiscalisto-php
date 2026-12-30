@@ -46,7 +46,7 @@ final class SatDeclarations
      *     id: string,
      *     livemode: bool,
      *     issuer: string,
-     *     document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox'|'cancellations'|'viewers',
+     *     document: 'declarations'|'compliance_opinion'|'tax_status_certificate'|'sat_mailbox'|'cancellations'|'viewers'|'imss_compliance_opinion',
      *     status: 'processing'|'completed'|'failed',
      *     result: array{found: int, downloaded: int, pending: int, warning: string|null, completes_at: string|null}|array{url: string, viewers: list<'income'|'payroll'|'annual_preload'>}|array{url: string}|null,
      *     error: string|null,
