@@ -520,6 +520,52 @@ final class SatInvoices
     }
 
     /**
+     * Marcar varias facturas como pagadas o incobrables
+     *
+     * Lo mismo que mark_paid, mark_uncollectible y mark_unpaid, en hasta 1,000 facturas PPD por
+     * llamada: las de ids, o todas las abiertas hasta date_lte, de la más antigua a la más
+     * reciente. Con dry_run: true responde cuáles serían y cuánto suman, sin cambiar nada. Las de
+     * ids que no se pueden marcar quedan como estaban y vuelven en skipped con su motivo. Si
+     * has_more es true, repita la misma llamada hasta que sea false.
+     *
+     * POST /v1/sat_invoices/bulk
+     *
+     * @param array{
+     *     issuer?: string,
+     *     direction: 'issued'|'received',
+     *     action: 'mark_paid'|'mark_uncollectible'|'mark_unpaid',
+     *     ids?: list<string>,
+     *     date_lte?: string,
+     *     counterparty_tax_id?: string,
+     *     dry_run?: bool,
+     *     paid_on?: string,
+     *     payment_form?: '12'|'13'|'14'|'15'|'17'|'23'|'24'|'25'|'26'|'27'|'28'|'29'|'30'|'31'|'01'|'02'|'03'|'04'|'05'|'06'|'08',
+     *     money_source?: 'petty_cash'|'reimbursement'|'bank'|'other',
+     *     note?: string,
+     * } $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     object: 'sat_invoice_bulk_result',
+     *     action: 'mark_paid'|'mark_uncollectible'|'mark_unpaid',
+     *     direction: 'issued'|'received',
+     *     dry_run: bool,
+     *     done: int,
+     *     amount_due: float|int,
+     *     missing_exchange_rate_count: int,
+     *     ids: list<string>,
+     *     skipped: list<array{id: string, reason: 'already_marked'|'marked_otherwise'|'not_marked'|'other_direction'|'not_income'|'not_ppd'|'canceled'|'paid'|'not_open'}>,
+     *     has_more: bool,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/descargas-del-sat/bulk-sat-invoices
+     */
+    public function bulk(array $params, array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/sat_invoices/bulk', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
      * Marcar como revisados los hallazgos de una factura
      *
      * Como «Marcar como revisado» en la factura: los hallazgos que nombre en codes (o todos) dejan
