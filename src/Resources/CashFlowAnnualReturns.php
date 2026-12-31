@@ -26,7 +26,7 @@ final class CashFlowAnnualReturns
      * de la Ley del ISR), coordinados del autotransporte (624, artículos 72 y 73) y cooperativas
      * de producción (620, artículos 194 y 195). Ingresos cobrados menos deducciones pagadas, la
      * PTU y las pérdidas de años anteriores dan taxable_profit. El sector primario lleva la
-     * exención por socio y la reducción del 30% del ISR (reglas 3.8.1 y 3.8.2 de la RMF 2026). Si
+     * exención por socio y la reducción del 30% del ISR (reglas 3.7.1 y 3.7.2 de la RMF 2027). Si
      * cumple por cuenta de sus integrantes, el ISR sale por cada uno. En una cooperativa el ISR es
      * de cada socio: income_tax_determined es false y no se calcula. balance es positivo a cargo y
      * negativo a favor; due_date, el día en que vence. Otro emisor contesta regime_not_applicable.

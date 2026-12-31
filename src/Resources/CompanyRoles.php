@@ -23,7 +23,7 @@ final class CompanyRoles
      *
      * Administrador único o gerente, miembro del consejo, secretario, comisario o representante
      * legal. Quien administra es el beneficiario controlador cuando no resulta nadie más (regla
-     * 2.8.1.20).
+     * 2.8.1.19).
      *
      * POST /v1/company_roles
      *

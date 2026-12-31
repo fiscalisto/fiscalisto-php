@@ -22,8 +22,8 @@ final class LegalParties
      * Agregar una persona al expediente
      *
      * Un socio, beneficiario controlador, administrador o empresa de la cadena, con lo que pide la
-     * regla 2.8.1.22 de la RMF. Mande lo que tenga: GET /v1/company_file dice qué falta. Lo que
-     * tiene de la empresa va en /v1/share_movements, y quién está detrás de una empresa, en
+     * regla 2.8.1.21 de la RMF 2027. Mande lo que tenga: GET /v1/company_file dice qué falta. Lo
+     * que tiene de la empresa va en /v1/share_movements, y quién está detrás de una empresa, en
      * /v1/ownership_links.
      *
      * POST /v1/legal_parties

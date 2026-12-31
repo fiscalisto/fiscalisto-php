@@ -1014,7 +1014,7 @@ final class Invoices
      *
      * Una factura PUE que el cliente aún no paga (le paga este mes): queda unpaid hasta POST
      * /v1/invoices/{id}/mark_paid. Si el mes termina sin pago, la ley pide sustituirla por una PPD
-     * (regla 2.7.1.39 de la RMF).
+     * (regla 2.7.1.38 de la RMF 2027).
      *
      * POST /v1/invoices/{id}/mark_unpaid
      *

@@ -24,7 +24,8 @@ final class CancellationRequests
      *
      * Las facturas recibidas cuyo proveedor pidió cancelarlas y esperan su respuesta, las más
      * recientes primero (las que la app muestra para «Responder»). Sin respuesta en 3 días
-     * hábiles, el SAT la da por aceptada: responda con POST /v1/cancellation_requests/{id}/answer.
+     * hábiles, el SAT la da por aceptada, salvo hidrocarburos y petrolíferos: responda con POST
+     * /v1/cancellation_requests/{id}/answer.
      *
      * GET /v1/cancellation_requests
      *

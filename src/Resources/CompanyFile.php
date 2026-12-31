@@ -22,9 +22,9 @@ final class CompanyFile
      * Ver el expediente de la empresa
      *
      * Como Expediente de la empresa: los datos de la sociedad, sus socios y capital social,
-     * quiénes son sus beneficiarios controladores hoy y por qué (CFF 32-B Ter y regla 2.8.1.20 de
-     * la RMF), qué datos les faltan y sus pendientes, cada uno con su fecha y su artículo. started
-     * es false mientras no se ha capturado nada: empiece con POST /v1/company_file/start.
+     * quiénes son sus beneficiarios controladores hoy y por qué (CFF 32-B Ter y regla 2.8.1.19 de
+     * la RMF 2027), qué datos les faltan y sus pendientes, cada uno con su fecha y su artículo.
+     * started es false mientras no se ha capturado nada: empiece con POST /v1/company_file/start.
      *
      * GET /v1/company_file
      *
@@ -244,7 +244,7 @@ final class CompanyFile
     /**
      * Descargar los beneficiarios controladores
      *
-     * El PDF que pide el SAT: cada beneficiario controlador con los datos de la regla 2.8.1.22, su
+     * El PDF que pide el SAT: cada beneficiario controlador con los datos de la regla 2.8.1.21, su
      * cadena y el procedimiento con que se identificó. Con confirmation, como estaba ese día.
      * Queda en la bitácora.
      *
