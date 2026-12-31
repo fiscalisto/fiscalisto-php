@@ -47,6 +47,7 @@ final class SatInvoices
      *     'date[gt]'?: string,
      *     'date[lte]'?: string,
      *     'date[lt]'?: string,
+     *     only_outstanding?: bool,
      *     cost_center?: string,
      *     tag?: string,
      *     cash_confirmation?: 'pending'|'confirmed',
@@ -62,7 +63,7 @@ final class SatInvoices
      *     date_lte?: string,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return Collection<array{id: string, livemode: bool, object: 'sat_invoice', issuer: string, uuid: string, direction: 'received'|'issued', type: 'I'|'E'|'P'|'T'|'N'|null, date: string, series: string|null, folio: string|null, issued_by: array<string, mixed>, issued_to: array<string, mixed>, currency: string|null, exchange_rate: float|int|null, payment_method: string|null, payment_form: string|null, use: string|null, subtotal: float|int|null, total: float|int|null, taxes: array<string, mixed>, sat_status: 'active'|'canceled'|null, cancellation: array<string, mixed>|null, paid_otherwise: array<string, mixed>|null, cash_confirmation: 'pending'|'confirmed'|null, cash_confirmed_at: string|null, cost_center: string|null, account: string|null, category: string|null, tags: list<array<string, mixed>>, findings: list<array<string, mixed>>, sat_download: string|null, downloaded_at: string|null}>
+     * @return Collection<array{id: string, livemode: bool, object: 'sat_invoice', issuer: string, uuid: string, direction: 'received'|'issued', type: 'I'|'E'|'P'|'T'|'N'|null, date: string, series: string|null, folio: string|null, issued_by: array<string, mixed>, issued_to: array<string, mixed>, currency: string|null, exchange_rate: float|int|null, payment_method: string|null, payment_form: string|null, use: string|null, subtotal: float|int|null, total: float|int|null, taxes: array<string, mixed>, sat_status: 'active'|'canceled'|null, cancellation: array<string, mixed>|null, paid_otherwise: array<string, mixed>|null, uncollectible: bool, cash_confirmation: 'pending'|'confirmed'|null, cash_confirmed_at: string|null, cost_center: string|null, account: string|null, category: string|null, tags: list<array<string, mixed>>, findings: list<array<string, mixed>>, sat_download: string|null, downloaded_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/descargas-del-sat/list-sat-invoices
      */
@@ -237,6 +238,7 @@ final class SatInvoices
      *     sat_status: 'active'|'canceled'|null,
      *     cancellation: array{status: 'processing'|'pending'|'rejected'|'expired'|'failed', motive: string|null, substitution: string|null, error: string|null, requested_at: string|null}|null,
      *     paid_otherwise: array{without_complement: bool, paid_on: string|null, payment_form: string|null, money_source: 'petty_cash'|'reimbursement'|'bank'|'other'|null, by_rule: bool}|null,
+     *     uncollectible: bool,
      *     cash_confirmation: 'pending'|'confirmed'|null,
      *     cash_confirmed_at: string|null,
      *     cost_center: string|null,
@@ -298,6 +300,7 @@ final class SatInvoices
      *     sat_status: 'active'|'canceled'|null,
      *     cancellation: array{status: 'processing'|'pending'|'rejected'|'expired'|'failed', motive: string|null, substitution: string|null, error: string|null, requested_at: string|null}|null,
      *     paid_otherwise: array{without_complement: bool, paid_on: string|null, payment_form: string|null, money_source: 'petty_cash'|'reimbursement'|'bank'|'other'|null, by_rule: bool}|null,
+     *     uncollectible: bool,
      *     cash_confirmation: 'pending'|'confirmed'|null,
      *     cash_confirmed_at: string|null,
      *     cost_center: string|null,
@@ -340,14 +343,16 @@ final class SatInvoices
     }
 
     /**
-     * Marcar como pagada una factura recibida
+     * Marcar como pagada una factura PPD
      *
-     * Una factura PPD recibida que la empresa pagó (en efectivo, de caja chica, con un reembolso…)
-     * y cuyo proveedor no emitió el complemento de pago: sale de Por pagar como pagada sin
-     * complemento, con cuándo, cómo y de dónde se pagó. El SAT la sigue viendo sin pagar: hasta
-     * que llegue el complemento, el IVA no se acredita, ni el gasto se deduce si es de los que se
-     * deducen al pagarse. En una PUE recibida, que ya está pagada, solo anota de dónde salió el
-     * dinero (money_source). Lo marcado se ve en paid_otherwise.
+     * Una factura PPD que ya se pagó y nunca tuvo complemento de pago. Emitida: la que su cliente
+     * le pagó hace años sin que usted emitiera el complemento; sale de Por cobrar. Recibida: la
+     * que la empresa pagó (en efectivo, de caja chica, con un reembolso…) y cuyo proveedor no lo
+     * emitió; sale de Por pagar. Queda como pagada sin complemento, con cuándo y cómo se pagó. El
+     * SAT la sigue viendo sin pagar: hasta que haya complemento, el IVA de una recibida no se
+     * acredita, ni el gasto se deduce si es de los que se deducen al pagarse. En una PUE recibida,
+     * que ya está pagada, solo anota de dónde salió el dinero (money_source). Lo marcado se ve en
+     * paid_otherwise.
      *
      * POST /v1/sat_invoices/{id}/mark_paid
      *
@@ -383,6 +388,7 @@ final class SatInvoices
      *     sat_status: 'active'|'canceled'|null,
      *     cancellation: array{status: 'processing'|'pending'|'rejected'|'expired'|'failed', motive: string|null, substitution: string|null, error: string|null, requested_at: string|null}|null,
      *     paid_otherwise: array{without_complement: bool, paid_on: string|null, payment_form: string|null, money_source: 'petty_cash'|'reimbursement'|'bank'|'other'|null, by_rule: bool}|null,
+     *     uncollectible: bool,
      *     cash_confirmation: 'pending'|'confirmed'|null,
      *     cash_confirmed_at: string|null,
      *     cost_center: string|null,
@@ -403,10 +409,67 @@ final class SatInvoices
     }
 
     /**
-     * Quitar la marca de pagada
+     * Marcar como incobrable una factura emitida
      *
-     * Deshace mark_paid (o lo que marcó una regla de Pagos de facturas recibidas): una PPD vuelve
-     * a Por pagar y una PUE pierde su origen del dinero. Una regla ya no la vuelve a marcar.
+     * Una factura PPD emitida que el cliente no va a pagar: sale de Por cobrar, de Inicio y de la
+     * cobranza automática, y uncollectible queda en true. El SAT la sigue viendo sin pagar y la
+     * marca no la hace deducible. Si después llega su complemento de pago, queda pagada.
+     *
+     * POST /v1/sat_invoices/{id}/mark_uncollectible
+     *
+     * @param string $id
+     * @param array{note?: string} $params
+     * @param array{idempotency_key?: string, timeout?: float|int, max_retries?: int} $options
+     * @return array{
+     *     id: string,
+     *     livemode: bool,
+     *     object: 'sat_invoice',
+     *     issuer: string,
+     *     uuid: string,
+     *     direction: 'received'|'issued',
+     *     type: 'I'|'E'|'P'|'T'|'N'|null,
+     *     date: string,
+     *     series: string|null,
+     *     folio: string|null,
+     *     issued_by: array{tax_id: string, legal_name: string|null},
+     *     issued_to: array{tax_id: string, legal_name: string|null},
+     *     currency: string|null,
+     *     exchange_rate: float|int|null,
+     *     payment_method: string|null,
+     *     payment_form: string|null,
+     *     use: string|null,
+     *     subtotal: float|int|null,
+     *     total: float|int|null,
+     *     taxes: array{iva: float|int, ieps: float|int, iva_withheld: float|int, isr_withheld: float|int, ieps_withheld: float|int, local_transferred: float|int, local_withheld: float|int},
+     *     sat_status: 'active'|'canceled'|null,
+     *     cancellation: array{status: 'processing'|'pending'|'rejected'|'expired'|'failed', motive: string|null, substitution: string|null, error: string|null, requested_at: string|null}|null,
+     *     paid_otherwise: array{without_complement: bool, paid_on: string|null, payment_form: string|null, money_source: 'petty_cash'|'reimbursement'|'bank'|'other'|null, by_rule: bool}|null,
+     *     uncollectible: bool,
+     *     cash_confirmation: 'pending'|'confirmed'|null,
+     *     cash_confirmed_at: string|null,
+     *     cost_center: string|null,
+     *     account: string|null,
+     *     category: string|null,
+     *     tags: list<array{id: string, name: string, color: string, automatic: bool}>,
+     *     findings: list<array{code: string, reviewed_at: string|null}>,
+     *     sat_download: string|null,
+     *     downloaded_at: string|null,
+     * }
+     * @throws FiscalistoException
+     * @see https://fiscalisto.com/docs/api/referencia/descargas-del-sat/mark-sat-invoice-uncollectible
+     */
+    public function markUncollectible(string $id, array $params = [], array $options = []): array
+    {
+        // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
+        return $this->client->request('POST', '/v1/sat_invoices/' . rawurlencode($id) . '/mark_uncollectible', ['body' => $params, 'idempotent' => true], $options);
+    }
+
+    /**
+     * Quitar la marca de pagada o incobrable
+     *
+     * Deshace mark_paid y mark_uncollectible (o lo que marcó una regla de Pagos de facturas
+     * recibidas): una PPD vuelve a Por cobrar o a Por pagar y una PUE pierde su origen del dinero.
+     * Una regla ya no la vuelve a marcar.
      *
      * POST /v1/sat_invoices/{id}/mark_unpaid
      *
@@ -436,6 +499,7 @@ final class SatInvoices
      *     sat_status: 'active'|'canceled'|null,
      *     cancellation: array{status: 'processing'|'pending'|'rejected'|'expired'|'failed', motive: string|null, substitution: string|null, error: string|null, requested_at: string|null}|null,
      *     paid_otherwise: array{without_complement: bool, paid_on: string|null, payment_form: string|null, money_source: 'petty_cash'|'reimbursement'|'bank'|'other'|null, by_rule: bool}|null,
+     *     uncollectible: bool,
      *     cash_confirmation: 'pending'|'confirmed'|null,
      *     cash_confirmed_at: string|null,
      *     cost_center: string|null,
@@ -490,6 +554,7 @@ final class SatInvoices
      *     sat_status: 'active'|'canceled'|null,
      *     cancellation: array{status: 'processing'|'pending'|'rejected'|'expired'|'failed', motive: string|null, substitution: string|null, error: string|null, requested_at: string|null}|null,
      *     paid_otherwise: array{without_complement: bool, paid_on: string|null, payment_form: string|null, money_source: 'petty_cash'|'reimbursement'|'bank'|'other'|null, by_rule: bool}|null,
+     *     uncollectible: bool,
      *     cash_confirmation: 'pending'|'confirmed'|null,
      *     cash_confirmed_at: string|null,
      *     cost_center: string|null,
@@ -544,6 +609,7 @@ final class SatInvoices
      *     sat_status: 'active'|'canceled'|null,
      *     cancellation: array{status: 'processing'|'pending'|'rejected'|'expired'|'failed', motive: string|null, substitution: string|null, error: string|null, requested_at: string|null}|null,
      *     paid_otherwise: array{without_complement: bool, paid_on: string|null, payment_form: string|null, money_source: 'petty_cash'|'reimbursement'|'bank'|'other'|null, by_rule: bool}|null,
+     *     uncollectible: bool,
      *     cash_confirmation: 'pending'|'confirmed'|null,
      *     cash_confirmed_at: string|null,
      *     cost_center: string|null,
@@ -644,6 +710,7 @@ final class SatInvoices
      *     sat_status: 'active'|'canceled'|null,
      *     cancellation: array{status: 'processing'|'pending'|'rejected'|'expired'|'failed', motive: string|null, substitution: string|null, error: string|null, requested_at: string|null}|null,
      *     paid_otherwise: array{without_complement: bool, paid_on: string|null, payment_form: string|null, money_source: 'petty_cash'|'reimbursement'|'bank'|'other'|null, by_rule: bool}|null,
+     *     uncollectible: bool,
      *     cash_confirmation: 'pending'|'confirmed'|null,
      *     cash_confirmed_at: string|null,
      *     cost_center: string|null,

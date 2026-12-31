@@ -27,7 +27,13 @@ final class Receivables
      *
      * GET /v1/receivables
      *
-     * @param array{limit?: int, starting_after?: string, issuer?: string, customer?: string} $params
+     * @param array{
+     *     limit?: int,
+     *     starting_after?: string,
+     *     issuer?: string,
+     *     customer?: string,
+     *     exclude_set_aside?: bool,
+     * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
      * @return Collection<array{id: string, object: 'receivable', livemode: bool, issuer: string, customer: array<string, mixed>, currency: string, amount_due: float|int, amount_overdue: float|int, open_invoices: int, oldest_invoice_date: string}>
      * @throws FiscalistoException

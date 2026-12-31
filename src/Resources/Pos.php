@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Fiscalisto\Resources;
 
+use Fiscalisto\Collection;
 use Fiscalisto\Core;
 use Fiscalisto\FiscalistoException;
 
@@ -29,25 +30,21 @@ final class Pos
      * @param array{
      *     issuer?: string,
      *     limit?: int,
+     *     starting_after?: string,
      *     'created[gte]'?: string,
      *     'created[gt]'?: string,
      *     'created[lte]'?: string,
      *     'created[lt]'?: string,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return array{
-     *     object: 'list',
-     *     data: list<array{id: string, object: 'pos_register', livemode: bool, issuer: string, name: string, preset: string, branch: string|null, warehouse: string|null, close_mode: string, cashier_pin: 'off'|'optional'|'required', payment_methods: list<string>, default_opening_cash: float|int, variance_tolerance: float|int, max_cashier_discount_pct: float|int, tips_enabled: bool, split_payments_enabled: bool, free_items_enabled: bool, line_discounts_enabled: bool, global_discounts_enabled: bool, credit_sales_enabled: bool, layaways_enabled: bool, offline_enabled: bool, kds_enabled: bool, loyalty_enabled: bool, active: bool, created_at: string}>,
-     *     has_more: bool,
-     *     url: string,
-     * }
+     * @return Collection<array{id: string, object: 'pos_register', livemode: bool, issuer: string, name: string, preset: string, branch: string|null, warehouse: string|null, close_mode: string, cashier_pin: 'off'|'optional'|'required', payment_methods: list<string>, default_opening_cash: float|int, variance_tolerance: float|int, max_cashier_discount_pct: float|int, tips_enabled: bool, split_payments_enabled: bool, free_items_enabled: bool, line_discounts_enabled: bool, global_discounts_enabled: bool, credit_sales_enabled: bool, layaways_enabled: bool, offline_enabled: bool, kds_enabled: bool, loyalty_enabled: bool, active: bool, created_at: string}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-registers
      */
-    public function listRegisters(array $params = [], array $options = []): array
+    public function listRegisters(array $params = [], array $options = []): Collection
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
-        return $this->client->request('GET', '/v1/pos/registers', ['query' => $params], $options);
+        return $this->client->list('/v1/pos/registers', $params, $options);
     }
 
     /**
@@ -203,21 +200,16 @@ final class Pos
      *
      * GET /v1/pos/sessions
      *
-     * @param array{issuer?: string, limit?: int} $params
+     * @param array{issuer?: string, limit?: int, starting_after?: string} $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return array{
-     *     object: 'list',
-     *     data: list<array{id: string, object: 'pos_session', livemode: bool, issuer: string, register_id: string|null, register_name: string, status: 'open'|'closed', close_mode: string, opening_cash: float|int, expected_cash: float|int|null, counted_cash: float|int|null, cash_difference: float|int|null, ticket_count: int, gross_sales: float|int, opened_at: string, closed_at: string|null}>,
-     *     has_more: bool,
-     *     url: string,
-     * }
+     * @return Collection<array{id: string, object: 'pos_session', livemode: bool, issuer: string, register_id: string|null, register_name: string, status: 'open'|'closed', close_mode: string, opening_cash: float|int, expected_cash: float|int|null, counted_cash: float|int|null, cash_difference: float|int|null, ticket_count: int, gross_sales: float|int, opened_at: string, closed_at: string|null}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-sessions
      */
-    public function listSessions(array $params = [], array $options = []): array
+    public function listSessions(array $params = [], array $options = []): Collection
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
-        return $this->client->request('GET', '/v1/pos/sessions', ['query' => $params], $options);
+        return $this->client->list('/v1/pos/sessions', $params, $options);
     }
 
     /**
@@ -506,25 +498,21 @@ final class Pos
      *     station?: 'all'|'cocina'|'barra',
      *     include_bumped?: bool,
      *     limit?: int,
+     *     starting_after?: string,
      *     'created[gte]'?: string,
      *     'created[gt]'?: string,
      *     'created[lte]'?: string,
      *     'created[lt]'?: string,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return array{
-     *     object: 'list',
-     *     data: list<array{id: string, object: 'pos_kds_order', livemode: bool, issuer: string, order_number: int, label: string, station: 'all'|'cocina'|'barra', status: 'pending'|'preparing'|'ready'|'bumped'|'cancelled', priority: 'normal'|'rush', register_name: string|null, note: string|null, items: list<array<string, mixed>>, started_at: string|null, ready_at: string|null, bumped_at: string|null, created_at: string}>,
-     *     has_more: bool,
-     *     url: string,
-     * }
+     * @return Collection<array{id: string, object: 'pos_kds_order', livemode: bool, issuer: string, order_number: int, label: string, station: 'all'|'cocina'|'barra', status: 'pending'|'preparing'|'ready'|'bumped'|'cancelled', priority: 'normal'|'rush', register_name: string|null, note: string|null, items: list<array<string, mixed>>, started_at: string|null, ready_at: string|null, bumped_at: string|null, created_at: string}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-kds-orders
      */
-    public function listKdsOrders(array $params = [], array $options = []): array
+    public function listKdsOrders(array $params = [], array $options = []): Collection
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
-        return $this->client->request('GET', '/v1/pos/kds', ['query' => $params], $options);
+        return $this->client->list('/v1/pos/kds', $params, $options);
     }
 
     /**
@@ -627,25 +615,21 @@ final class Pos
      *     issuer?: string,
      *     kind?: 'gift_card'|'store_credit'|'all',
      *     limit?: int,
+     *     starting_after?: string,
      *     'created[gte]'?: string,
      *     'created[gt]'?: string,
      *     'created[lte]'?: string,
      *     'created[lt]'?: string,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return array{
-     *     object: 'list',
-     *     data: list<array{id: string, object: 'pos_gift_card', livemode: bool, issuer: string, code: string, kind: 'gift_card'|'store_credit', status: 'active'|'redeemed'|'expired'|'cancelled', customer_name: string|null, customer_email: string|null, customer_phone: string|null, initial_amount: float|int, balance: float|int, expires_at: string|null, transactions: list<array<string, mixed>>, created_at: string}>,
-     *     has_more: bool,
-     *     url: string,
-     * }
+     * @return Collection<array{id: string, object: 'pos_gift_card', livemode: bool, issuer: string, code: string, kind: 'gift_card'|'store_credit', status: 'active'|'redeemed'|'expired'|'cancelled', customer_name: string|null, customer_email: string|null, customer_phone: string|null, initial_amount: float|int, balance: float|int, expires_at: string|null, transactions: list<array<string, mixed>>, created_at: string}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-gift-cards
      */
-    public function listGiftCards(array $params = [], array $options = []): array
+    public function listGiftCards(array $params = [], array $options = []): Collection
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
-        return $this->client->request('GET', '/v1/pos/gift_cards', ['query' => $params], $options);
+        return $this->client->list('/v1/pos/gift_cards', $params, $options);
     }
 
     /**
@@ -741,25 +725,21 @@ final class Pos
      *     issuer?: string,
      *     search?: string,
      *     limit?: int,
+     *     starting_after?: string,
      *     'created[gte]'?: string,
      *     'created[gt]'?: string,
      *     'created[lte]'?: string,
      *     'created[lt]'?: string,
      * } $params
      * @param array{timeout?: float|int, max_retries?: int} $options
-     * @return array{
-     *     object: 'list',
-     *     data: list<array{id: string, object: 'pos_loyalty_account', livemode: bool, issuer: string, code: string, customer_name: string, customer_email: string|null, customer_phone: string|null, customer_tax_id: string|null, points_balance: int, lifetime_earned: int, lifetime_redeemed: int, visits: int, last_visit_at: string|null, status: 'active'|'suspended', created_at: string}>,
-     *     has_more: bool,
-     *     url: string,
-     * }
+     * @return Collection<array{id: string, object: 'pos_loyalty_account', livemode: bool, issuer: string, code: string, customer_name: string, customer_email: string|null, customer_phone: string|null, customer_tax_id: string|null, points_balance: int, lifetime_earned: int, lifetime_redeemed: int, visits: int, last_visit_at: string|null, status: 'active'|'suspended', created_at: string}>
      * @throws FiscalistoException
      * @see https://fiscalisto.com/docs/api/referencia/punto-de-venta/list-pos-loyalty-accounts
      */
-    public function listLoyaltyAccounts(array $params = [], array $options = []): array
+    public function listLoyaltyAccounts(array $params = [], array $options = []): Collection
     {
         // @phpstan-ignore return.type (lo que contesta la API, documentado arriba)
-        return $this->client->request('GET', '/v1/pos/loyalty', ['query' => $params], $options);
+        return $this->client->list('/v1/pos/loyalty', $params, $options);
     }
 
     /**
